@@ -246,7 +246,6 @@ const checker_name1 = ref("unknown");
 const checker_name2 = ref("unknown");
 
 type ProblemType = "batch" | "communication" | "output_only";
- 
 const problem_type_names: { [key in ProblemType]: string } = {
     batch: "一般 (Batch)",
     communication: "互動 (Communication)",

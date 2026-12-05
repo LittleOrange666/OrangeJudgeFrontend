@@ -13,7 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.
  */
- 
 declare module '*.vue' {
     import type {DefineComponent} from 'vue'
     const component: DefineComponent<{}, {}, any>
