@@ -222,6 +222,23 @@
                 </button>
             </form>
         </div>
+        <br>
+        <div class="container-fluid">
+            <h4>自訂 summary</h4>
+            <p>
+                評測完所有測資後執行，決定最終的結果與分數。程式以 <code>summary &lt;meta.json&gt;</code> 執行，
+                從 JSON 檔讀取各測資結果，並在 stdout 輸出 JSON：<code>{"verdict": "OK", "score": 100, "message": "..."}</code>，
+                每個欄位都可省略（省略時沿用預設計分）。輸出不正確或程式出錯時，提交會判為 Judge Error。
+            </p>
+            <p>目前：{{ data.data.summary_source || "無（預設計分）" }}</p>
+            <form v-my-submit="choose_summary">
+                <select class="form-select" name="my_summary" v-model="my_summary">
+                    <option value="">無（預設計分）</option>
+                    <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{ file.name }}</option>
+                </select>
+                <button class="btn btn-primary mt-2" type="button" v-my-click="choose_summary">儲存 summary 設定</button>
+            </form>
+        </div>
     </div>
 </template>
 
@@ -269,6 +286,7 @@ const default_code = ref<{ [lang: string]: string }>({});
 const new_library = ref("unknown");
 
 const my_codechecker = ref("unknown");
+const my_summary = ref("");
 const codechecker_type = ref<CodecheckerMode>("disabled");
 
 async function choose_checker() {
@@ -385,6 +403,16 @@ async function choose_codechecker() {
     }
 }
 
+async function choose_summary() {
+    try {
+        await api.put("/problem/" + pid + "/manage/summary", {my_summary: my_summary.value});
+        data.value.data.summary_source = my_summary.value;
+        await show_modal("成功", "成功儲存 summary 設定");
+    } catch (err) {
+        await show_modal("失敗", err.message);
+    }
+}
+
 onMounted(async () => {
     checker_type.value = data.value.data.checker_source.type;
     if (checker_type.value == "default") {
@@ -396,6 +424,7 @@ onMounted(async () => {
     my_interactor.value = data.value.data.interactor_source || "unknown";
     interact_num.value = data.value.data.interact_num || 1;
     enable_runner.value = data.value.data.runner_enabled;
+    my_summary.value = data.value.data.summary_source || "";
     const dat = data.value.data.runner_source;
     const dat0 = data.value.data.default_code;
     for (const k of lang_info.value) {

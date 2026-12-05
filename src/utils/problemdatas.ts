@@ -129,6 +129,7 @@ export interface ProblemManageData {
     codechecker_source: string;
     codechecker: ExecPtr;
     codechecker_mode: CodecheckerMode;
+    summary_source: string;
     languages: { [lang: string]: boolean };
     language_multipliers: { [lang: string]: number };
     public_testcase: boolean;

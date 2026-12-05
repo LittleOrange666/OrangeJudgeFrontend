@@ -153,6 +153,32 @@ export interface ProblemResult {
     total_score: number;
     group_result: TestcaseGroupResult[];
     cc?: string;
+    summary_msg?: string;
+}
+
+export interface ProblemSetSummary {
+    id: number;
+    name: string;
+    description: string;
+    problem_count: number;
+}
+
+export interface ProblemSetList {
+    data: ProblemSetSummary[];
+}
+
+export interface ProblemSetDetail {
+    id: number;
+    name: string;
+    description: string;
+    problems: ProblemSummary[];
+    pids: string[] | null;
+}
+
+export interface ProblemSetInput {
+    name: string;
+    description: string;
+    problems: string;
 }
 
 export interface SubmissionDetail {

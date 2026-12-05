@@ -77,6 +77,10 @@
                 <div>Code checker:</div>
                 <pre><code v-highlight>{{ results.cc }}</code></pre>
             </div>
+            <div class="test-case" v-if="results.summary_msg">
+                <div>Summary:</div>
+                <pre>{{ results.summary_msg }}</pre>
+            </div>
             <template v-for="(testcase, i) in results.detail" :key="i">
                 <div class="test-case" v-if="testcase.in_txt">
                     <div>Input {{ i + 1 }}:</div>

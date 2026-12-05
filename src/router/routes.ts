@@ -114,6 +114,22 @@ export const routes: RouteRecordRaw[] = [
         }
     },
     {
+        path: "/problem_sets",
+        name: "problem_sets",
+        component: () => import("@/views/ProblemSetsView.vue"),
+        meta: {
+            pageTitle: "題單"
+        }
+    },
+    {
+        path: "/problem_set/:set_id",
+        name: "problem_set",
+        component: () => import("@/views/ProblemSetView.vue"),
+        meta: {
+            pageTitle: "題單"
+        }
+    },
+    {
         path: "/contests",
         name: "contests",
         component: () => import("@/views/ContestsView.vue"),

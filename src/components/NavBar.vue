@@ -32,6 +32,9 @@
                         <router-link to="/problems" class="nav-link active">公開題目</router-link>
                     </li>
                     <li class="nav-item">
+                        <router-link to="/problem_sets" class="nav-link active">題單</router-link>
+                    </li>
+                    <li class="nav-item">
                         <router-link to="/contests" class="nav-link active">競賽列表</router-link>
                     </li>
                     <li class="nav-item">

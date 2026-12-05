@@ -1,0 +1,103 @@
+<!--
+  - OrangeJudge, a competitive programming platform
+  -
+  - Copyright (C) 2024-2026 LittleOrange666 (orangeminecraft123@gmail.com)
+  -
+  - This program is free software: you can redistribute it and/or modify
+  - it under the terms of the GNU Affero General Public License as published
+  - by the Free Software Foundation, either version 3 of the License, or
+  - (at your option) any later version.
+  -
+  - This program is distributed in the hope that it will be useful,
+  - but WITHOUT ANY WARRANTY; without even the implied warranty of
+  - MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  - GNU Affero General Public License for more details.
+  -->
+
+<template>
+    <div v-if="loading">載入中...</div>
+    <div v-else-if="error" class="alert alert-danger">無法載入題單：{{ error }}</div>
+    <template v-else>
+        <h1>{{ data.name }}</h1>
+        <p class="description">{{ data.description }}</p>
+        <p v-if="data.problems.length === 0">這個題單目前沒有公開的題目</p>
+        <table v-else class="table table-hover table-striped">
+            <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">名稱</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="problem in data.problems" :key="problem.pid">
+                <th scope="row">
+                    <router-link :to="`/problem/${problem.pid}`">{{ problem.pid }}</router-link>
+                </th>
+                <td>
+                    <router-link :to="`/problem/${problem.pid}`">{{ problem.name }}</router-link>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div v-if="hasAdminPermission" class="mt-4">
+            <h3>編輯題單</h3>
+            <p class="text-body-secondary">只能加入公開的題目；已不公開的題目仍留在清單中但不會顯示，儲存前需先移除。</p>
+            <ProblemSetForm v-model="form" submit_text="儲存" :on_submit="save"/>
+            <button class="btn btn-outline-danger mt-3" v-my-click="remove">刪除題單</button>
+        </div>
+    </template>
+</template>
+
+<script setup lang="ts">
+import {onMounted, ref} from "vue";
+import {useRouter} from "vue-router";
+import {api, getParam, useLoader} from "@/utils/tools";
+import {double_check, show_modal} from "@/utils/modal";
+import {hasAdminPermission} from "@/utils/accounts";
+import {ProblemSetDetail, ProblemSetInput} from "@/utils/datatypes";
+import ProblemSetForm from "@/components/ProblemSetForm.vue";
+
+const set_id = getParam("set_id");
+const router = useRouter();
+const {data, error, loading, load} = useLoader<ProblemSetDetail>();
+const form = ref<ProblemSetInput>({name: "", description: "", problems: ""});
+
+async function do_load() {
+    await load("/problem_set/" + set_id);
+    if (data.value) {
+        form.value = {
+            name: data.value.name,
+            description: data.value.description,
+            problems: (data.value.pids ?? data.value.problems.map(p => p.pid)).join("\n"),
+        };
+    }
+}
+
+async function save() {
+    try {
+        await api.put("/problem_set/" + set_id, form.value);
+        await show_modal("成功", "已儲存題單");
+        await do_load();
+    } catch (err) {
+        await show_modal("失敗", err.message);
+    }
+}
+
+async function remove() {
+    if (!await double_check("確定要刪除這個題單嗎？", "題目本身不會被刪除")) return;
+    try {
+        await api.delete("/problem_set/" + set_id);
+        await router.push("/problem_sets");
+    } catch (err) {
+        await show_modal("失敗", err.message);
+    }
+}
+
+onMounted(do_load);
+</script>
+
+<style scoped>
+.description {
+    white-space: pre-wrap;
+}
+</style>
