@@ -45,8 +45,8 @@ const val3 = ref<timeUnit>("second");
 onMounted(() => {
     const val = props.value;
     const vals = val.split(" ");
-    val1.value = vals[0];
-    val2.value = vals.length > 3 ? vals[2] : "1";
-    val3.value = vals.length > 3 ? vals[3] : vals[2];
+    val1.value = Number(vals[0]);
+    val2.value = Number(vals.length > 3 ? vals[2] : "1");
+    val3.value = (vals.length > 3 ? vals[3] : vals[2]) as timeUnit;
 });
 </script>

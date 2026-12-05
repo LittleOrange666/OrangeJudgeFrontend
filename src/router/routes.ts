@@ -30,7 +30,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: '/about',
         name: 'about',
-        component: () => import(/* webpackChunkName: "about" */ '@/views/AboutView.vue'),
+        component: () => import('@/views/AboutView.vue'),
         meta: {
             pageTitle: '關於'
         }
@@ -38,7 +38,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/login",
         name: "login",
-        component: () => import(/* webpackChunkName: "login" */ "@/views/LoginView.vue"),
+        component: () => import("@/views/LoginView.vue"),
         meta: {
             pageTitle: "登入",
             redirectIfLoggedIn: true
@@ -47,7 +47,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/signup",
         name: "signup",
-        component: () => import(/* webpackChunkName: "signup" */ "@/views/SignupView.vue"),
+        component: () => import("@/views/SignupView.vue"),
         meta: {
             pageTitle: "註冊",
             redirectIfLoggedIn: true
@@ -56,7 +56,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/test",
         name: "test",
-        component: () => import(/* webpackChunkName: "test" */ "@/views/TestView.vue"),
+        component: () => import("@/views/TestView.vue"),
         meta: {
             pageTitle: "測試",
             requiresAuth: true
@@ -77,7 +77,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/submission/:sub_id",
         name: "submission",
-        component: () => import(/* webpackChunkName: "submission" */ "@/views/SubmissionView.vue"),
+        component: () => import("@/views/SubmissionView.vue"),
         meta: {
             pageTitle: "結果",
             requiresAuth: true
@@ -86,7 +86,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/problem/:pid",
         name: "problem",
-        component: () => import(/* webpackChunkName: "problem" */ "@/views/ProblemView.vue"),
+        component: () => import("@/views/ProblemView.vue"),
         meta: {
             pageTitle: "題目",
             navItems: [
@@ -108,7 +108,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/problems",
         name: "problems",
-        component: () => import(/* webpackChunkName: "problems" */ "@/views/ProblemsView.vue"),
+        component: () => import("@/views/ProblemsView.vue"),
         meta: {
             pageTitle: "公開題目"
         }
@@ -116,7 +116,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/contests",
         name: "contests",
-        component: () => import(/* webpackChunkName: "contests" */ "@/views/ContestsView.vue"),
+        component: () => import("@/views/ContestsView.vue"),
         meta: {
             pageTitle: "競賽列表"
         }
@@ -124,7 +124,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/contest/:cid",
         name: "contest",
-        component: () => import(/* webpackChunkName: "contest" */ "@/views/ContestView.vue"),
+        component: () => import("@/views/ContestView.vue"),
         meta: {
             pageTitle: "競賽"
         }
@@ -132,7 +132,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/contest/:cid/problem/:pid",
         name: "contest-problem",
-        component: () => import(/* webpackChunkName: "contest-problem" */ "@/views/ContestProblemView.vue"),
+        component: () => import("@/views/ContestProblemView.vue"),
         meta: {
             pageTitle: "題目"
         }
@@ -140,7 +140,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/settings",
         name: "settings",
-        component: () => import(/* webpackChunkName: "settings" */ "@/views/SettingsView.vue"),
+        component: () => import("@/views/SettingsView.vue"),
         meta: {
             pageTitle: "個人設置",
             requiresAuth: true
@@ -149,7 +149,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/preferences",
         name: "preferences",
-        component: () => import(/* webpackChunkName: "preferences" */ "@/views/PreferencesView.vue"),
+        component: () => import("@/views/PreferencesView.vue"),
         meta: {
             pageTitle: "偏好設置"
         }
@@ -157,7 +157,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/admin",
         name: "admin",
-        component: () => import(/* webpackChunkName: "admin" */ "@/views/AdminView.vue"),
+        component: () => import("@/views/AdminView.vue"),
         meta: {
             pageTitle: "管理介面",
             requiresAuth: true,
@@ -167,7 +167,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/admin/problem",
         name: "problems_manage",
-        component: () => import(/* webpackChunkName: "problems_manage" */ "@/views/ProblemsManageView.vue"),
+        component: () => import("@/views/ProblemsManageView.vue"),
         meta: {
             pageTitle: "題目管理",
             requiresAuth: true,
@@ -177,7 +177,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/admin/problem/:pid",
         name: "problem_manage",
-        component: () => import(/* webpackChunkName: "problem_manage" */ "@/views/ProblemManageView.vue"),
+        component: () => import("@/views/ProblemManageView.vue"),
         meta: {
             pageTitle: "題目管理",
             requiresAuth: true,
@@ -187,7 +187,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/log/:log_id",
         name: "log",
-        component: () => import(/* webpackChunkName: "log" */ "@/views/LogView.vue"),
+        component: () => import("@/views/LogView.vue"),
         meta: {
             pageTitle: "Error log",
             requiresAuth: true,
@@ -197,7 +197,7 @@ export const routes: RouteRecordRaw[] = [
     {
         path: "/:catchAll(.*)",
         name: "notfound",
-        component: () => import(/* webpackChunkName: "notfound" */ "@/views/NotFound.vue"),
+        component: () => import("@/views/NotFound.vue"),
         meta: {
             pageTitle: "找不到頁面"
         }

@@ -16,7 +16,6 @@
 
 import {defineStore} from 'pinia';
 import axios from 'axios';
-import router from "@/router";
 import {api, ApiError} from "@/utils/tools";
 
 axios.defaults.withCredentials = true;
@@ -110,6 +109,8 @@ export const useAuthStore = defineStore('auth', {
                 this.statusChecked = false;
                 this.permissions = [];
                 await this.checkLoginStatus();
+                // 動態 import：靜態 import 會形成 views → auth → router → routes → views 的循環，讓 Vite HMR 退回整頁重載
+                const {default: router} = await import("@/router");
                 await router.push('/');
             } catch (error) {
                 console.error('Logout failed:', error);

@@ -13,7 +13,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.
  */
-/* eslint-disable */
+ 
 // Type declarations for directives registered globally in main.ts via app.directive(),
 // so IDEs and vue-tsc can resolve v-highlight, v-can-copy, v-math, v-my-click, v-my-submit.
 import type highlightDirective from './directives/v-highlight';
