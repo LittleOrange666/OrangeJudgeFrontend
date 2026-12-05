@@ -18,7 +18,7 @@ import {fileURLToPath, URL} from "node:url";
 import {defineConfig} from "vite";
 import vue from "@vitejs/plugin-vue";
 
-const backend = "http://localhost:8781";
+const backend = process.env.ORANGEJUDGE_BACKEND || "http://localhost:8781";
 
 export default defineConfig({
     plugins: [vue()],

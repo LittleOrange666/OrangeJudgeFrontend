@@ -23,15 +23,16 @@
     </div>
     <!-- Only render child components if data is not null -->
     <div v-else-if="data">
-        <TestResult v-if="data.pid === 'test'" :result="data"/>
-        <ProblemResult v-else :result="data"/>
+        <!-- remounted on each refresh: v-highlight renders its text only when mounted -->
+        <TestResult v-if="data.pid === 'test'" :key="refresh_count" :result="data"/>
+        <ProblemResult v-else :key="refresh_count" :result="data"/>
     </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted} from "vue";
+import {onMounted, onUnmounted, ref} from "vue";
 import {fetchEventSource} from "@microsoft/fetch-event-source"
-import {getParam, useLoader} from "@/utils/tools";
+import {api, getParam, useLoader} from "@/utils/tools";
 import TestResult from "@/components/submission/TestResult.vue";
 import ProblemResult from "@/components/submission/ProblemResult.vue";
 import {SubmissionDetail} from "@/utils/datatypes";
@@ -46,25 +47,59 @@ const do_load = async () => {
     });
 };
 
-async function resolve_waiter(){
-    const url = "/api/submission/wait?submission_id="+sub_id;
-    await fetchEventSource(url,{
-        onmessage(event) {
-            console.log(event.data);
-            if (event.data === "completed"){
-                console.log("評測完成");
-            }else if (event.data === "progress"){
-                console.log("評測部分完成");
-                do_load();
+// Updates the shown result without the "Loading..." flash of do_load().
+const refresh_count = ref(0);
+
+async function refresh() {
+    try {
+        data.value = await api.get("/submission", {submission_id: sub_id});
+        refresh_count.value++;
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// The server ends a stream after 60 s even if judging goes on, so keep reconnecting until "completed".
+const MAX_STREAMS = 60;
+const RETRY_DELAY_MS = 3000;
+const stopper = new AbortController();
+
+class StreamRefused extends Error {
+}
+
+async function wait_for_result() {
+    const url = "/api/submission/wait?submission_id=" + sub_id;
+    for (let i = 0; i < MAX_STREAMS && !stopper.signal.aborted; i++) {
+        let completed = false;
+        try {
+            await fetchEventSource(url, {
+                signal: stopper.signal,
+                openWhenHidden: true,
+                async onopen(response) {
+                    if (!response.ok) throw new StreamRefused(`HTTP ${response.status}`);
+                },
+                onmessage(event) {
+                    if (event.data === "completed") completed = true;
+                    else if (event.data === "progress") refresh();
+                },
+                onerror(err) {
+                    throw err;  // no built-in retry: the loop below decides
+                }
+            });
+        } catch (err) {
+            if (err instanceof StreamRefused) {  // e.g. 429: too many open streams; the 刷新 button still works
+                console.warn("submission stream refused:", err.message);
+                return;
             }
-        },
-        onclose() {
-            console.log("連線關閉");
-        },
-        onerror(err) {
-            console.error("發生錯誤", err);
+            console.error(err);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+            continue;
         }
-    });
+        if (completed) {
+            await refresh();
+            return;
+        }
+    }
 }
 
 onMounted(async () => {
@@ -73,6 +108,8 @@ onMounted(async () => {
         addNavLink("競賽頁面(" + data.value.contest + ")", "/contest/" + data.value.cid);
     }
     addNavBtn("刷新", do_load);
-    await resolve_waiter();
+    if (data.value && !data.value.completed) await wait_for_result();
 });
+
+onUnmounted(() => stopper.abort());
 </script>
