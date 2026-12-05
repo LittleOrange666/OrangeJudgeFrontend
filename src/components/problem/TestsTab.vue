@@ -177,10 +177,10 @@
                     <th scope="row">{{ testcase.old_idx }}</th>
                     <td>
                         <a :href="`/api/problem/${ pid }/manage/preview?type=testcases&name=${ encodeURIComponent(testcase.in_file) }`"
-                           target="_blank">{{ testcase.in_file }}</a></td>
+                           target="_blank" rel="noopener noreferrer">{{ testcase.in_file }}</a></td>
                     <td>
                         <a :href="`/api/problem/${ pid }/manage/preview?type=testcases&name=${ encodeURIComponent(testcase.out_file) }`"
-                           target="_blank">{{ testcase.out_file }}</a></td>
+                           target="_blank" rel="noopener noreferrer">{{ testcase.out_file }}</a></td>
                     <td>
                         <select class="form-select form-control" name="group_{{ i }}"
                                 v-model="testcase.group">

@@ -40,8 +40,8 @@
                 <tr v-for="(file,i) in data.public_files" :key="i">
                     <th scope="row">{{ i + 1 }}</th>
                     <td>
-                        <a :href="`/api/problem/${ pid }/manage/preview?type=public_file&name=${ file }`"
-                           target="_blank">{{ file }}</a>
+                        <a :href="`/api/problem/${ pid }/manage/preview?type=public_file&name=${ encodeURIComponent(file) }`"
+                           target="_blank" rel="noopener noreferrer">{{ file }}</a>
                     </td>
                     <td>
                         <button type="button" class="btn btn-danger"
@@ -103,8 +103,8 @@
                     <tr>
                         <th scope="row">{{ i + 1 }}</th>
                         <td>
-                            <a :href="`/api/problem/${ pid }/manage/preview?type=file&name=${ file.name }`"
-                               target="_blank">{{ file.name }}</a>
+                            <a :href="`/api/problem/${ pid }/manage/preview?type=file&name=${ encodeURIComponent(file.name) }`"
+                               target="_blank" rel="noopener noreferrer">{{ file.name }}</a>
                         </td>
                         <td class="file_type">{{ file.type }}</td>
                         <td>

@@ -23,7 +23,7 @@
             互動題<span v-if="data.interact_num > 1">（{{ data.interact_num }} 個程式同時執行，時間限制為所有程式 CPU 時間總和）</span>
         </p>
         <p class="text-center" v-if="data.problem_type === 'output_only'">Output Only</p>
-        <div v-html="data.statement_html" id="main_content" v-math></div>
+        <div v-html="statementHtml" id="main_content" v-math></div>
         <div class="container test-case" v-for="(sample,i) in data.samples" :key="i">
             <div class="row">
                 <div class="col"><h3>範例輸入 #{{ i + 1 }}</h3></div>
@@ -56,15 +56,17 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted} from "vue";
+import {computed, onMounted} from "vue";
 import {getParam, useLoader} from "@/utils/tools";
 import CodeSubmit from "@/components/CodeSubmit.vue";
 import OutputSubmit from "@/components/OutputSubmit.vue";
 import {isLoggedIn} from "@/utils/accounts";
 import {updateTitle} from "@/router";
+import {sanitizeStatement} from "@/utils/sanitize";
 import {ProblemDetail} from "@/utils/datatypes";
 
 const {data, error, load} = useLoader<ProblemDetail>();
+const statementHtml = computed(() => sanitizeStatement(data.value?.statement_html));
 
 const pid = getParam("pid");
 

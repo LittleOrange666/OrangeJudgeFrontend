@@ -23,18 +23,20 @@
         <div v-else-if="error" class="alert alert-danger">
             <p>無法載入頁面：{{ error }}</p>
         </div>
-        <div v-else v-html="data"></div>
+        <div v-else v-html="statementHtml" v-math></div>
     </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {getParam} from "@/utils/tools";
 import axios from "axios";
+import {sanitizeStatement} from "@/utils/sanitize";
 
 const data = ref("");
 const error = ref(null);
 const loading = ref(true);
+const statementHtml = computed(() => sanitizeStatement(data.value));
 const pid = getParam("pid");
 onMounted(async () => {
     try {
