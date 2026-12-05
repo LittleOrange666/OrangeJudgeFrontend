@@ -68,6 +68,11 @@
                    role="tab"
                    aria-controls="import" aria-selected="false">匯出與匯入</a>
             </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" id="actions_tab" data-bs-toggle="tab" data-bs-target="#actions" type="button"
+                   role="tab"
+                   aria-controls="actions" aria-selected="false">背景操作紀錄</a>
+            </li>
         </ul>
         <div class="tab-content">
             <div id="general_info" class="tab-pane fade show active">
@@ -97,6 +102,9 @@
             <div id="import" class="tab-pane fade">
                 <ImportTab :data="data_" v-if="loaded('#import')"/>
             </div>
+            <div id="actions" class="tab-pane fade">
+                <ActionsTab v-if="loaded('#actions')"/>
+            </div>
         </div>
     </div>
 </template>
@@ -115,6 +123,7 @@ import TestsTab from "@/components/problem/TestsTab.vue";
 import VersionsTab from "@/components/problem/VersionsTab.vue";
 import ImportTab from "@/components/problem/ImportTab.vue";
 import StatementPreviewTab from "@/components/problem/StatementPreviewTab.vue";
+import ActionsTab from "@/components/problem/ActionsTab.vue";
 
 const {init, loaded, updateTab} = useTab();
 

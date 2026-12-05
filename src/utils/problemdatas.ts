@@ -25,6 +25,21 @@ export interface BackGroundAction {
     action_name: string;
 }
 
+export interface BackgroundActionSummary {
+    idx: number;
+    action: string;
+    completed: boolean;
+    success: boolean;
+}
+
+export interface BackgroundActionList {
+    actions: BackgroundActionSummary[];
+}
+
+export interface BackgroundActionLog extends BackgroundActionSummary {
+    log: string;
+}
+
 export interface ProblemManageLoading {
     pid: string;
     background_action: BackGroundAction

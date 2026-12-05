@@ -168,7 +168,9 @@ export interface SubmissionDetail {
     simple_result: string;
     cid: string;
     contest: string;
-    pos: number
+    pos: number;
+    je: boolean;
+    log_uid?: string;
 }
 
 export interface ContestProblemDetail {

@@ -23,6 +23,10 @@
     </div>
     <!-- Only render child components if data is not null -->
     <div v-else-if="data">
+        <div v-if="data.je" class="alert alert-danger">
+            評測系統發生錯誤（Judge Error），這不是你的程式的問題，請聯絡管理員重新評測。
+            <router-link v-if="data.log_uid" :to="'/log/' + data.log_uid">查看錯誤紀錄</router-link>
+        </div>
         <!-- remounted on each refresh: v-highlight renders its text only when mounted -->
         <TestResult v-if="data.pid === 'test'" :key="refresh_count" :result="data"/>
         <ProblemResult v-else :key="refresh_count" :result="data"/>

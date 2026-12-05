@@ -65,7 +65,8 @@ function resolveError(err: AxiosError): ApiError {
             const data = err.response.data as {
                 description?: string,
                 message?: string,
-                errors?: { [key: string]: string }
+                errors?: { [key: string]: string },
+                log_uid?: string
             };
             message = data.description || data.message || message;
             status_code = err.response.status;
@@ -73,6 +74,9 @@ function resolveError(err: AxiosError): ApiError {
                 for (const key in data.errors) {
                     message += "\n" + key + ": " + data.errors[key];
                 }
+            }
+            if (data && data.log_uid) {
+                message += "\n錯誤紀錄編號：" + data.log_uid;
             }
         } else {
             message = err.message;
