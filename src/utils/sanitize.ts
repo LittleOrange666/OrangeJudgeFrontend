@@ -22,9 +22,20 @@ import DOMPurify from "dompurify";
 // would also drop one whose raw text looks like markup (e.g. "a<b"), so math
 // scripts are swapped for an inert placeholder element before sanitizing and
 // rebuilt afterwards, with only their text content carried over.
+//
+// Script text is serialized verbatim, so text containing "</script" or "<!--"
+// would end (or re-enter) the script when v-html parses the result again and
+// let the rest run as markup. Such text is never valid TeX from the backend, so
+// it is kept as plain text instead. The placeholder tag name is random per call
+// so statement authors cannot write placeholders of their own.
 const MATH_SCRIPT_TYPE = /^math\/tex(\s*;\s*mode=display)?$/i;
-const MATH_PLACEHOLDER = "oj-math-tex";
+const UNSAFE_SCRIPT_TEXT = /<\/script|<!--/i;
 const DISPLAY_ATTR = "data-display";
+
+function randomPlaceholderTag(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    return "oj-math-" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
 
 const purifier = DOMPurify(window);
 
@@ -37,7 +48,7 @@ purifier.addHook("afterSanitizeAttributes", node => {
     }
 });
 
-function mathScriptsToPlaceholders(html: string): string {
+function mathScriptsToPlaceholders(html: string, tag: string): string {
     // DOMParser documents are inert: no scripts run and no images load.
     const doc = new DOMParser().parseFromString(html, "text/html");
     doc.querySelectorAll("script").forEach(script => {
@@ -46,7 +57,7 @@ function mathScriptsToPlaceholders(html: string): string {
             script.remove();
             return;
         }
-        const placeholder = doc.createElement(MATH_PLACEHOLDER);
+        const placeholder = doc.createElement(tag);
         placeholder.setAttribute(DISPLAY_ATTR, match[1] ? "1" : "0");
         placeholder.textContent = script.textContent;
         script.replaceWith(placeholder);
@@ -54,11 +65,16 @@ function mathScriptsToPlaceholders(html: string): string {
     return doc.body.innerHTML;
 }
 
-function placeholdersToMathScripts(root: Element): void {
-    root.querySelectorAll(MATH_PLACEHOLDER).forEach(placeholder => {
+function placeholdersToMathScripts(root: Element, tag: string): void {
+    root.querySelectorAll(tag).forEach(placeholder => {
+        const text = placeholder.textContent ?? "";
+        if (UNSAFE_SCRIPT_TEXT.test(text)) {
+            placeholder.replaceWith(root.ownerDocument.createTextNode(text));
+            return;
+        }
         const script = root.ownerDocument.createElement("script");
         script.type = placeholder.getAttribute(DISPLAY_ATTR) === "1" ? "math/tex; mode=display" : "math/tex";
-        script.textContent = placeholder.textContent;
+        script.textContent = text;
         placeholder.replaceWith(script);
     });
 }
@@ -68,12 +84,13 @@ export function sanitizeStatement(html: string | null | undefined): string {
     if (!html) {
         return "";
     }
-    const body = purifier.sanitize(mathScriptsToPlaceholders(html), {
-        ADD_TAGS: [MATH_PLACEHOLDER],
+    const tag = randomPlaceholderTag();
+    const body = purifier.sanitize(mathScriptsToPlaceholders(html, tag), {
+        ADD_TAGS: [tag],
         ADD_ATTR: ["target"],
         FORBID_TAGS: ["style"],
         RETURN_DOM: true,
     });
-    placeholdersToMathScripts(body);
+    placeholdersToMathScripts(body, tag);
     return body.innerHTML;
 }
