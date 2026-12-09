@@ -26,16 +26,20 @@ echo "--- 使用 envsubst 替換 Nginx 配置變數 ---"
 echo "BACKEND_LINK: $BACKEND_LINK"
 echo "WORKER_PROCESSES: $WORKER_PROCESSES"
 
-envsubst "$VARS_TO_SUBST" < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf
+# 產生的設定、pid 與暫存檔都放在 /tmp/nginx，容器才能以 read_only 執行（/tmp 掛 tmpfs）
+CONF_DIR=/tmp/nginx
+mkdir -p "$CONF_DIR"
 
-envsubst "$VARS_TO_SUBST" < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+envsubst "$VARS_TO_SUBST" < /etc/nginx/conf.d/default.conf.template > "$CONF_DIR/default.conf"
+
+envsubst "$VARS_TO_SUBST" < /etc/nginx/nginx.conf.template > "$CONF_DIR/nginx.conf"
 
 echo "--- 替換後的 nginx.conf 內容 ---"
-cat /etc/nginx/nginx.conf
+cat "$CONF_DIR/nginx.conf"
 echo "-----------------------------------------"
 
 echo "--- 替換後的 default.conf 內容 ---"
-cat /etc/nginx/conf.d/default.conf
+cat "$CONF_DIR/default.conf"
 echo "-----------------------------------------"
 
 exec "$@"
