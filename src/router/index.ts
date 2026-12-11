@@ -57,8 +57,8 @@ export function addNavLink(txt: string, link: string) {
     a.textContent = txt;
     a.className = "nav-link active";
     li.appendChild(a);
-    const nav = document.getElementById("navbarFirstBlock");
-    nav.appendChild(li);
+    // null before the app is mounted (direct page loads); main.ts calls applyNavItems() after mounting
+    document.getElementById("navbarFirstBlock")?.appendChild(li);
 }
 
 export function addNavBtn(txt: string, func: Function) {
@@ -74,13 +74,22 @@ export function addNavBtn(txt: string, func: Function) {
     a.textContent = txt;
     a.className = "nav-link active";
     li.appendChild(a);
-    const nav = document.getElementById("navbarFirstBlock");
-    nav.appendChild(li);
+    document.getElementById("navbarFirstBlock")?.appendChild(li);
 }
 
 export function clearNav() {
     for (const o of document.querySelectorAll(".temp-nav-item")) {
         o.remove();
+    }
+}
+
+/** Replaces the page-specific nav bar links with those of the route's navItems. */
+export function applyNavItems(to: RouteLocation) {
+    clearNav();
+    if (to.meta.navItems) {
+        for (const o of to.meta.navItems) {
+            addNavLink(o.text(to), o.link(to));
+        }
     }
 }
 
@@ -124,14 +133,7 @@ router.beforeEach(async (to: RouteLocation, from: RouteLocation) => {
         };
     }
     updateTitle(to.meta.pageTitle);
-    clearNav();
-    if (to.meta.navItems) {
-        for (const o of to.meta.navItems) {
-            const txt = o.text(to);
-            const link = o.link(to);
-            addNavLink(txt, link);
-        }
-    }
+    applyNavItems(to);
 });
 
 router.onError(async (error: Error) => {

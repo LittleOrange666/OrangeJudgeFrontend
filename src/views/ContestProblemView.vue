@@ -65,27 +65,14 @@ import {updateTitle} from "@/router";
 import {sanitizeStatement} from "@/utils/sanitize";
 import {ContestProblemDetail} from "@/utils/datatypes";
 
-const {data, error, load} = useLoader<ContestProblemDetail>();
-const statementHtml = computed(() => sanitizeStatement(data.value?.statement_html));
-
 const pid: string = getParam("pid");
 const cid: string = getParam("cid");
 
+const {data, error, load} = useLoader<ContestProblemDetail>();
+const statementHtml = computed(() => sanitizeStatement(data.value?.statement_html, cid));
+
 onMounted(async () => {
     await load("/contest/" + cid + "/problem/" + pid);
-    const ele = document.getElementById("main_content");
-    let base = location.origin + location.pathname;
-    base = base.substring(0, base.lastIndexOf("/") + 1);
-    const internal_pid = data.value.internal_pid;
-    ele.querySelectorAll("img").forEach(img => {
-        let imgUrl = img.src;
-        if (imgUrl.startsWith(base)) {
-            imgUrl = imgUrl.substring(base.length);
-        }
-        if (!imgUrl.includes("/")) {
-            img.src = "/api/problem/" + internal_pid + "/file/" + imgUrl + "?cid=" + cid;
-        }
-    });
     updateTitle("競賽 - " + cid + " - 題目 - " + data.value.name);
 });
 </script>

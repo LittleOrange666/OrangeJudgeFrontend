@@ -15,7 +15,7 @@
  */
 import {createApp} from 'vue';
 import App from './App.vue';
-import router from './router';
+import router, {applyNavItems} from './router';
 import {useAuthStore} from './stores/auth';
 import {createPinia} from 'pinia';
 import highlightDirective from './directives/v-highlight'
@@ -55,4 +55,6 @@ async function init() {
 
 init().then(() => {
     app.mount('#app');
+    // the first navigation may have run before the nav bar existed
+    router.isReady().then(() => applyNavItems(router.currentRoute.value));
 });

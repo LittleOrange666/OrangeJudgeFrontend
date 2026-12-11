@@ -54,6 +54,23 @@ export const routes: RouteRecordRaw[] = [
         }
     },
     {
+        path: "/forget_password",
+        name: "forget_password",
+        component: () => import("@/views/ForgetPasswordView.vue"),
+        meta: {
+            pageTitle: "忘記密碼",
+            redirectIfLoggedIn: true
+        }
+    },
+    {
+        path: "/user/:username",
+        name: "user",
+        component: () => import("@/views/UserView.vue"),
+        meta: {
+            pageTitle: "使用者"
+        }
+    },
+    {
         path: "/test",
         name: "test",
         component: () => import("@/views/TestView.vue"),
@@ -143,6 +160,15 @@ export const routes: RouteRecordRaw[] = [
         component: () => import("@/views/ContestView.vue"),
         meta: {
             pageTitle: "競賽"
+        }
+    },
+    {
+        path: "/virtual_register/:cid",
+        name: "virtual_register",
+        component: () => import("@/views/VirtualRegisterView.vue"),
+        meta: {
+            pageTitle: "模擬註冊",
+            requiresAuth: true
         }
     },
     {

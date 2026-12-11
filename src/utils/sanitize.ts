@@ -79,8 +79,29 @@ function placeholdersToMathScripts(root: Element, tag: string): void {
     });
 }
 
-/** Sanitize problem statement HTML from the backend before it goes into v-html. */
-export function sanitizeStatement(html: string | null | undefined): string {
+// Statements link to the problem's public files by /api/problem/<pid>/file/<name>; statements rendered
+// before v1.16 use the removed /problem_file/<pid>/<name> route instead.
+const PROBLEM_FILE_URL = /^\/(?:problem_file|api\/problem)\/([^/?#]+)\/(?:file\/)?([^/?#]+)$/;
+
+function rewriteProblemFileLinks(root: Element, cid?: string): void {
+    const rewrite = (el: Element, attr: string) => {
+        const match = PROBLEM_FILE_URL.exec(el.getAttribute(attr) ?? "");
+        if (!match) return;
+        let url = "/api/problem/" + match[1] + "/file/" + match[2];
+        // inside a contest the problem may be hidden; the contest id grants access to its files
+        if (cid) url += "?cid=" + encodeURIComponent(cid);
+        el.setAttribute(attr, url);
+    };
+    root.querySelectorAll("img[src]").forEach(el => rewrite(el, "src"));
+    root.querySelectorAll("a[href]").forEach(el => rewrite(el, "href"));
+}
+
+/**
+ * Sanitize problem statement HTML from the backend before it goes into v-html.
+ * @param html The statement HTML.
+ * @param cid The contest the statement is shown in, if any: links to problem files then carry it.
+ */
+export function sanitizeStatement(html: string | null | undefined, cid?: string): string {
     if (!html) {
         return "";
     }
@@ -92,5 +113,6 @@ export function sanitizeStatement(html: string | null | undefined): string {
         RETURN_DOM: true,
     });
     placeholdersToMathScripts(body, tag);
+    rewriteProblemFileLinks(body, cid);
     return body.innerHTML;
 }

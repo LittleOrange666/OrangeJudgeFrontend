@@ -287,6 +287,11 @@ export interface UserInfo {
     permissions: Permission[];
 }
 
+export interface PublicUserInfo {
+    username: string;
+    display_name: string;
+}
+
 export interface ParsedUsers {
     /** [username, password, email, display_name] */
     users: string[][];
