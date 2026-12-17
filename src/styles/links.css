@@ -1,0 +1,44 @@
+/*
+ * OrangeJudge, a competitive programming platform
+ *
+ * Copyright (C) 2024-2026 LittleOrange666 (orangeminecraft123@gmail.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ */
+
+/*
+ * Links: no underline, a calmer teal-blue than Bootstrap's default, and an underline only on hover or keyboard focus.
+ * Links inside problem statements keep the underline, since there they sit in running text.
+ * Imported after Bootstrap so these rules win; the BA style sets its own link colours (src/styles/ba-theme.css).
+ */
+[data-bs-theme=light] {
+    --bs-link-color: #0e7490;
+    --bs-link-color-rgb: 14, 116, 144;
+    --bs-link-hover-color: #155e75;
+    --bs-link-hover-color-rgb: 21, 94, 117;
+}
+
+[data-bs-theme=dark] {
+    --bs-link-color: #5fd0e4;
+    --bs-link-color-rgb: 95, 208, 228;
+    --bs-link-hover-color: #9be7f4;
+    --bs-link-hover-color-rgb: 155, 231, 244;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:not(.nav-link, .navbar-brand, .dropdown-item, .btn, .page-link, .list-group-item):is(:hover, :focus-visible),
+.statement a {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}

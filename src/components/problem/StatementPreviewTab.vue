@@ -23,7 +23,7 @@
         <div v-else-if="error" class="alert alert-danger">
             <p>{{ $t("common.loadPageFailed", {error}) }}</p>
         </div>
-        <div v-else v-html="statementHtml" v-math></div>
+        <div v-else v-html="statementHtml" class="statement" v-math></div>
     </div>
 </template>
 

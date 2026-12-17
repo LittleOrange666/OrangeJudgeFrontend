@@ -27,6 +27,7 @@ import mySubmitDirective from "@/directives/v-my-submit";
 import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap';
 import 'vue3-markdown/dist/vue3-markdown.css'
+import '@/styles/links.css';
 // after Bootstrap, so its rules (all under html.ba-theme) win
 import '@/styles/ba-theme.css';
 import {useServerInfoStore} from "@/stores/serverInfo";

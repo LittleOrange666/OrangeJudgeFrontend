@@ -23,7 +23,7 @@
             {{ $t("problem.interactive") }}<span v-if="data.interact_num > 1">{{ $t("problem.interactNum", {n: data.interact_num}) }}</span>
         </p>
         <p class="text-center" v-if="data.problem_type === 'output_only'">Output Only</p>
-        <div v-html="statementHtml" id="main_content" v-math></div>
+        <div v-html="statementHtml" id="main_content" class="statement" v-math></div>
         <div class="container test-case" v-for="(sample,i) in data.samples" :key="i">
             <div class="row">
                 <div class="col"><h3>{{ $t("problem.sampleInput", {n: i + 1}) }}</h3></div>
