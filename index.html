@@ -22,6 +22,21 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <link rel="icon" href="/favicon.ico">
     <title>OrangeJudge</title>
+    <script>
+        // set the theme before the bundle loads, so a dark-mode user does not see a white flash;
+        // src/stores/preferences.ts owns this key and keeps the attribute up to date afterwards
+        (function () {
+            var mode = null;
+            try {
+                mode = localStorage.getItem("orangejudge.theme");
+            } catch (e) {
+            }
+            if (mode !== "light" && mode !== "dark") {
+                mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-bs-theme", mode);
+        })();
+    </script>
 </head>
 <body>
 <noscript>

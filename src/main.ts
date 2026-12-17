@@ -26,15 +26,17 @@ import mySubmitDirective from "@/directives/v-my-submit";
 
 import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap';
-import 'highlight.js/styles/github.css'
 import 'vue3-markdown/dist/vue3-markdown.css'
 import {useServerInfoStore} from "@/stores/serverInfo";
 import {useJudgeInfoStore} from "@/stores/judgeInfo";
+import {installTheme} from "@/stores/preferences";
 
 const app = createApp(App);
 const pinia = createPinia();
 
 app.use(pinia);
+// before the first await, so the page never shows the wrong theme (this also loads the highlight.js stylesheet)
+installTheme();
 app.use(router);
 
 app.directive('highlight', highlightDirective);

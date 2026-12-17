@@ -40,7 +40,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(var(--bs-body-bg-rgb), 0.8);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -66,7 +66,7 @@
 
 /*noinspection CssUnusedSymbol*/
 .copy_btn {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(var(--bs-body-bg-rgb), 0.2);
     position: absolute;
     right: 0;
     top: 0;
@@ -82,9 +82,57 @@
 }
 
 .test-case pre {
-    border: 1px solid #aaa;
-    background-color: #eee;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
     font-size: 0.9rem;
+}
+
+/*
+ * Bootstrap's table variants keep their light colours in dark mode;
+ * in dark mode use the theme-aware subtle colours instead (verdict rows, table headers).
+ */
+[data-bs-theme=dark] .table-success {
+    --ot-bg: var(--bs-success-bg-subtle);
+    --ot-color: var(--bs-success-text-emphasis);
+    --ot-border: var(--bs-success-border-subtle);
+}
+
+[data-bs-theme=dark] .table-danger {
+    --ot-bg: var(--bs-danger-bg-subtle);
+    --ot-color: var(--bs-danger-text-emphasis);
+    --ot-border: var(--bs-danger-border-subtle);
+}
+
+[data-bs-theme=dark] .table-warning {
+    --ot-bg: var(--bs-warning-bg-subtle);
+    --ot-color: var(--bs-warning-text-emphasis);
+    --ot-border: var(--bs-warning-border-subtle);
+}
+
+[data-bs-theme=dark] .table-info {
+    --ot-bg: var(--bs-info-bg-subtle);
+    --ot-color: var(--bs-info-text-emphasis);
+    --ot-border: var(--bs-info-border-subtle);
+}
+
+[data-bs-theme=dark] .table-light {
+    --ot-bg: var(--bs-tertiary-bg);
+    --ot-color: var(--bs-body-color);
+    --ot-border: var(--bs-border-color);
+}
+
+[data-bs-theme=dark] :is(.table-success, .table-danger, .table-warning, .table-info, .table-light) {
+    --bs-table-bg: var(--ot-bg);
+    --bs-table-color: var(--ot-color);
+    --bs-table-border-color: var(--ot-border);
+    --bs-table-striped-bg: color-mix(in srgb, var(--ot-bg), white 5%);
+    --bs-table-striped-color: var(--ot-color);
+    --bs-table-active-bg: color-mix(in srgb, var(--ot-bg), white 10%);
+    --bs-table-active-color: var(--ot-color);
+    --bs-table-hover-bg: color-mix(in srgb, var(--ot-bg), white 7.5%);
+    --bs-table-hover-color: var(--ot-color);
+    color: var(--bs-table-color);
+    border-color: var(--bs-table-border-color);
 }
 
 .footer {

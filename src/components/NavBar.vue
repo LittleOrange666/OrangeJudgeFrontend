@@ -15,7 +15,7 @@
   -->
 
 <template>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="container-fluid">
             <router-link class="navbar-brand" to="/">{{ servername }}</router-link>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"

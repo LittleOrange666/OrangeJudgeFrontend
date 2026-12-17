@@ -17,7 +17,7 @@
 <!-- CodeMirror editor whose syntax highlighting follows a judge language (or a filename). -->
 <template>
     <codemirror v-model="code"
-                :style="{ height: height, width: '100%', border: '1px solid #ddd' }"
+                :style="{ height: height, width: '100%', border: '1px solid var(--bs-border-color)' }"
                 :autofocus="autofocus"
                 :indent-with-tab="true"
                 :tab-size="4"
@@ -26,13 +26,14 @@
 </template>
 
 <script setup lang="ts">
-import {defineModel, defineProps, shallowRef, watch, withDefaults} from "vue";
+import {computed, defineModel, defineProps, shallowRef, watch, withDefaults} from "vue";
 import {Codemirror} from "vue-codemirror";
 import {basicSetup} from "codemirror";
 import type {Extension} from "@codemirror/state";
 import {storeToRefs} from "pinia";
 import {useJudgeInfoStore} from "@/stores/judgeInfo";
 import {detectMode, fileExt, langExt, loadMode} from "@/utils/codeLang";
+import {useEditorTheme} from "@/utils/editorTheme";
 
 interface Props {
     /** judge language name, e.g. "C++17" */
@@ -52,8 +53,10 @@ const props = withDefaults(defineProps<Props>(), {
 const code = defineModel<string>({default: ""});
 
 const {lang_info} = storeToRefs(useJudgeInfoStore());
+const languageExt = shallowRef<Extension>([]);
+const themeExt = useEditorTheme();
 // vue-codemirror reconfigures the editor whenever this array is replaced
-const extensions = shallowRef<Extension[]>([basicSetup]);
+const extensions = computed<Extension[]>(() => [basicSetup, languageExt.value, themeExt.value]);
 let request = 0;
 
 watch(() => [props.lang, props.filename, lang_info.value] as const, async () => {
@@ -66,6 +69,6 @@ watch(() => [props.lang, props.filename, lang_info.value] as const, async () => 
     } catch (err) {
         console.error("Failed to load editor language", mode, err);
     }
-    if (current === request) extensions.value = [basicSetup, lang_ext];
+    if (current === request) languageExt.value = lang_ext;
 }, {immediate: true});
 </script>

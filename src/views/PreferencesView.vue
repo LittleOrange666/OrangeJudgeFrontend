@@ -15,7 +15,31 @@
   -->
 
 <template>
-    <div>
-        此功能尚未實裝
+    <div class="mt-3">
+        <p class="text-body-secondary">偏好設定只儲存在這個瀏覽器。</p>
+        <div class="mb-3">
+            <div class="form-label">配色</div>
+            <div class="btn-group" role="group" aria-label="配色">
+                <template v-for="option in options" :key="option.value">
+                    <input type="radio" class="btn-check" name="theme" :id="`theme-${option.value}`"
+                           :value="option.value" v-model="preferences.theme" autocomplete="off">
+                    <label class="btn btn-outline-primary" :for="`theme-${option.value}`">{{ option.label }}</label>
+                </template>
+            </div>
+            <div class="form-text" v-if="preferences.theme === 'auto'">
+                目前系統使用{{ preferences.effectiveTheme === "dark" ? "深色" : "淺色" }}模式
+            </div>
+        </div>
     </div>
 </template>
+
+<script setup lang="ts">
+import {type ThemeMode, usePreferencesStore} from "@/stores/preferences";
+
+const preferences = usePreferencesStore();
+const options: { value: ThemeMode, label: string }[] = [
+    {value: "light", label: "淺色"},
+    {value: "dark", label: "深色"},
+    {value: "auto", label: "跟隨系統"},
+];
+</script>

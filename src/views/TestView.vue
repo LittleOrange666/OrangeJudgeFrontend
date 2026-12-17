@@ -20,7 +20,7 @@
         <codemirror
             id="input-textarea"
             v-model="input"
-            :style="{ height: '400px', width: '100%', border: '1px solid #ddd' }"
+            :style="{ height: '400px', width: '100%', border: '1px solid var(--bs-border-color)' }"
             :autofocus="true"
             :indent-with-tab="true"
             :tab-size="4"
@@ -31,14 +31,13 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue';
+import {computed, ref} from 'vue';
 import CodeSubmit from "@/components/CodeSubmit.vue";
 import {basicSetup} from "codemirror";
 import {Codemirror} from "vue-codemirror";
+import {useEditorTheme} from "@/utils/editorTheme";
 
-
-const extensions = [
-    basicSetup,
-];
+const themeExt = useEditorTheme();
+const extensions = computed(() => [basicSetup, themeExt.value]);
 const input = ref('');
 </script>
