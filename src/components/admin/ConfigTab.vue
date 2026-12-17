@@ -16,14 +16,14 @@
 
 <template>
     <div>
-        <p>部分設定可能要重啟後才生效</p>
-        <p>以下按鈕可以停止伺服器，若設置正確則會自動重啟</p>
-        <button class="btn btn-danger" v-my-click="stopServer">停止伺服器</button>
+        <p>{{ $t("config.restartNote") }}</p>
+        <p>{{ $t("config.stopNote") }}</p>
+        <button class="btn btn-danger" v-my-click="stopServer">{{ $t("config.stopServer") }}</button>
         <div v-if="loading" class="text-center">
             <p>Loading...</p>
         </div>
         <div v-else-if="error" class="alert alert-danger">
-            <p>無法載入頁面：{{ error }}</p>
+            <p>{{ $t("common.loadPageFailed", {error}) }}</p>
         </div>
         <form v-else v-my-submit="saveConfig">
             <div v-for="(category,i) in data.config" :key="i">
@@ -71,13 +71,14 @@
                 <br>
             </div>
             <div class="mb-3">
-                <button class="btn btn-primary">確認儲存</button>
+                <button class="btn btn-primary">{{ $t("config.save") }}</button>
             </div>
         </form>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {double_check, show_modal} from "@/utils/modal";
 import {ConfigClass} from "@/utils/datatypes";
 import {api, useLoader} from "@/utils/tools";
@@ -93,13 +94,13 @@ const {data, loading, error, load} = useLoader<ConfigData>();
 const router = useRouter();
 
 async function stopServer() {
-    const res = await double_check("停止伺服器");
+    const res = await double_check(t("config.stopServer"));
     if (!res) return;
     try {
         await api.post("/admin/stop");
-        await show_modal("成功", "即將關閉伺服器");
+        await show_modal(t("common.success"), t("config.stopping"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -123,10 +124,10 @@ async function saveConfig() {
         await api.put("/admin/config", {
             config: JSON.stringify(res),
         });
-        await show_modal("成功", "成功儲存設定")
+        await show_modal(t("common.success"), t("common.settingsSaved"))
         router.go(0);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

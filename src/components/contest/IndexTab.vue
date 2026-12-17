@@ -20,7 +20,7 @@
             <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">名稱</th>
+                <th scope="col">{{ $t("common.name") }}</th>
                 <th scope="col" v-if="can_edit"></th>
             </tr>
             </thead>
@@ -33,7 +33,7 @@
                     <router-link :to="`/contest/${cid}/problem/${problem.pid}`">{{ problem.name }}</router-link>
                 </td>
                 <td>
-                    <button class="btn btn-danger" v-my-click="async()=>await handleDeleteProblem(problem)">刪除題目
+                    <button class="btn btn-danger" v-my-click="async()=>await handleDeleteProblem(problem)">{{ $t("contestIndex.deleteProblem") }}
                     </button>
                 </td>
             </tr>
@@ -49,16 +49,16 @@
             </tr>
             </tbody>
         </table>
-        <p class="h3" v-else>您目前無法觀看題目</p>
+        <p class="h3" v-else>{{ $t("contestIndex.cannotSee") }}</p>
         <div v-if="can_edit">
-            <button class="btn btn-primary" v-my-click="handleSaveOrder">儲存順序</button>
+            <button class="btn btn-primary" v-my-click="handleSaveOrder">{{ $t("contestIndex.saveOrder") }}</button>
             <form v-my-submit="handleAddProblem">
                 <div class="row">
                     <div class="col-auto">
-                        <input type="text" class="form-control" v-model="new_pid" placeholder="題目編號" required>
+                        <input type="text" class="form-control" v-model="new_pid" :placeholder="$t('status.pid')" required>
                     </div>
                     <div class="col-auto">
-                        <button class="btn btn-primary">添加題目</button>
+                        <button class="btn btn-primary">{{ $t("contestIndex.addProblem") }}</button>
                     </div>
                 </div>
             </form>
@@ -66,6 +66,7 @@
     </div>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, ref} from 'vue';
 import {vDraggable} from 'vue-draggable-plus'
 import {api, getParam} from "@/utils/tools";
@@ -92,10 +93,10 @@ async function handleSaveOrder() {
         await api.put(base_path + "/problem", {
             order: order,
         });
-        await show_modal("成功", "成功儲存順序");
+        await show_modal(t("common.success"), t("contestIndex.orderSaved"));
         await props.do_load();
     } catch (err) {
-        await show_modal("錯誤", err.message);
+        await show_modal(t("common.error"), err.message);
     }
 }
 
@@ -104,10 +105,10 @@ async function handleAddProblem() {
         await api.post(base_path + "/problem", {
             pid: new_pid.value,
         });
-        await show_modal("成功", "成功添加題目");
+        await show_modal(t("common.success"), t("contestIndex.problemAdded"));
         await props.do_load();
     } catch (err) {
-        await show_modal("錯誤", err.message);
+        await show_modal(t("common.error"), err.message);
     }
 }
 
@@ -116,10 +117,10 @@ async function handleDeleteProblem(problem: any) {
         await api.delete(base_path + "/problem", {
             idx: problem.pid,
         });
-        await show_modal("成功", "成功刪除題目");
+        await show_modal(t("common.success"), t("contestIndex.problemDeleted"));
         await props.do_load();
     } catch (err) {
-        await show_modal("錯誤", err.message);
+        await show_modal(t("common.error"), err.message);
     }
 }
 </script>

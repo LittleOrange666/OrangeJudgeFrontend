@@ -16,12 +16,12 @@
 
 <template>
     <div>
-        <h3>裁判</h3>
+        <h3>{{ $t("problemManage.tabs.judge") }}</h3>
         <div class="container-fluid">
-            <h4>評分</h4>
+            <h4>{{ $t("judge.checker") }}</h4>
             <p>
-                <span>目前：{{ data.data.checker_source.name }}</span>
-                <span v-if="data.data.checker_source.type == 'default'">(內建)</span>
+                <span>{{ $t("judge.current", {name: data.data.checker_source.name}) }}</span>
+                <span v-if="data.data.checker_source.type == 'default'">{{ $t("judge.builtin") }}</span>
             </p>
             <form v-my-submit="choose_checker">
                 <div class="radio-selector">
@@ -29,7 +29,7 @@
                         <input class="form-check-input" type="radio" name="checker_type" id="checker_type1"
                                v-model="checker_type" value="default">
                         <label class="form-check-label" for="checker_type1">
-                            內建評分程式
+                            {{ $t("judge.builtinChecker") }}
                         </label>
                     </div>
                     <select class="form-select" name="default_checker" v-model="checker_name1">
@@ -42,26 +42,28 @@
                         <input class="form-check-input" type="radio" name="checker_type" id="checker_type2"
                                v-model="checker_type" value="my">
                         <label class="form-check-label" for="checker_type2">
-                            自訂評分程式
+                            {{ $t("judge.customChecker") }}
                         </label>
                     </div>
                     <select class="form-select" name="my_checker" v-model="checker_name2">
-                        <option selected value="unknown">無</option>
+                        <option selected value="unknown">{{ $t("judge.none") }}</option>
                         <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{ file.name }}</option>
                     </select>
                     <button class="btn btn-primary" :disabled="checker_name2=='unknown'&&checker_type=='my'">
-                        更換評分程式
+                        {{ $t("judge.changeChecker") }}
                     </button>
                 </div>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>題目類型</h4>
+            <h4>{{ $t("judge.problemType") }}</h4>
             <p>
-                目前：{{ problem_type_names[current_problem_type()] }}
-                <span v-if="data.data.is_interact">（互動程式：{{ data.data.interactor_source }}，
-                    {{ data.data.interact_num || 1 }} 個程式）</span>
+                {{ $t("judge.current", {name: problem_type_names[current_problem_type()]}) }}
+                <span v-if="data.data.is_interact">{{ $t("judge.currentInteract", {
+                    interactor: data.data.interactor_source,
+                    n: data.data.interact_num || 1
+                }) }}</span>
             </p>
             <form v-my-submit="choose_problem_type">
                 <div class="form-check" v-for="(name, tp) in problem_type_names" :key="tp">
@@ -70,43 +72,42 @@
                     <label class="form-check-label" :for="'problem_type_' + tp">{{ name }}</label>
                 </div>
                 <template v-if="problem_type == 'communication'">
-                    <label class="form-label" for="my_interactor">互動程式 (manager)</label>
+                    <label class="form-label" for="my_interactor">{{ $t("judge.interactor") }}</label>
                     <select class="form-select" name="my_interactor" id="my_interactor" v-model="my_interactor">
-                        <option selected value="unknown">無</option>
+                        <option selected value="unknown">{{ $t("judge.none") }}</option>
                         <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{
                                 file.name
                             }}
                         </option>
                     </select>
-                    <label class="form-label" for="interact_num">同時執行的使用者程式數量 (N)</label>
+                    <label class="form-label" for="interact_num">{{ $t("judge.interactNum") }}</label>
                     <input class="form-control" type="number" min="1" max="64" id="interact_num"
                            v-model.number="interact_num">
-                    <div class="form-text" v-if="interact_num > 1">
-                        互動程式會以 <code>interactor &lt;input&gt; &lt;output&gt; from_0 to_0 ... from_{{
-                            interact_num - 1 }} to_{{ interact_num - 1 }}</code> 執行，
-                        需依序開啟每一對 FIFO（先 from_i 讀取，再 to_i 寫入）；
-                        第 i 個使用者程式以 stdin/stdout 溝通，並收到參數 i；
-                        時間限制為所有使用者程式 CPU 時間總和。
-                    </div>
+                    <i18n-t keypath="judge.interactHelp" tag="div" class="form-text" scope="global"
+                            v-if="interact_num > 1">
+                        <template #command>
+                            <code>interactor &lt;input&gt; &lt;output&gt; from_0 to_0 ... from_{{
+                                interact_num - 1 }} to_{{ interact_num - 1 }}</code>
+                        </template>
+                    </i18n-t>
                 </template>
                 <div class="form-text" v-if="problem_type == 'output_only'">
-                    選手下載 input_k.txt 並上傳 output_k.txt（k 為依測資組別排序後的 1-based 編號），
-                    以評分程式檢查輸出。
+                    {{ $t("judge.outputOnlyHelp") }}
                 </div>
                 <button class="btn btn-primary"
                         :disabled="problem_type == 'communication' && my_interactor == 'unknown'">
-                    儲存題目類型
+                    {{ $t("judge.saveProblemType") }}
                 </button>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>固定主程式</h4>
+            <h4>{{ $t("judge.runner") }}</h4>
             <form v-my-submit="choose_runner">
                 <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="enable_runner"
                            name="enable_runner" v-model="enable_runner">
-                    <label class="form-check-label" for="enable_runner">啟用固定主程式</label>
+                    <label class="form-check-label" for="enable_runner">{{ $t("judge.enableRunner") }}</label>
                 </div>
                 <div class="row" v-for="(lang,i) in lang_info" :key="i">
                     <div class="col-auto">
@@ -114,12 +115,12 @@
                     </div>
                     <div class="col-auto">
                         <p v-if="lang.name in data.data.runner_source">{{ data.data.runner_source[lang.name] }}</p>
-                        <p v-else>無</p>
+                        <p v-else>{{ $t("judge.none") }}</p>
                     </div>
                     <div class="col-auto">
                         <select class="form-select" name="my_runner_{{ lang }}"
                                 v-model="runner_source[lang.name]">
-                            <option selected value="unknown">無</option>
+                            <option selected value="unknown">{{ $t("judge.none") }}</option>
                             <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{
                                     file.name
                                 }}
@@ -127,12 +128,12 @@
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-primary">儲存固定主程式設定</button>
+                <button class="btn btn-primary">{{ $t("judge.saveRunner") }}</button>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>範例程式</h4>
+            <h4>{{ $t("judge.sampleCode") }}</h4>
             <form v-my-submit="choose_sample">
                 <div class="row" v-for="(lang,i) in lang_info" :key="i">
                     <div class="col-auto">
@@ -140,12 +141,12 @@
                     </div>
                     <div class="col-auto">
                         <p v-if="lang.name in data.data.default_code">{{ data.data.default_code[lang.name] }}</p>
-                        <p v-else>無</p>
+                        <p v-else>{{ $t("judge.none") }}</p>
                     </div>
                     <div class="col-auto">
                         <select class="form-select" name="my_runner_{{ lang }}"
                                 v-model="default_code[lang.name]">
-                            <option selected value="unknown">無</option>
+                            <option selected value="unknown">{{ $t("judge.none") }}</option>
                             <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{
                                     file.name
                                 }}
@@ -153,25 +154,25 @@
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-primary">儲存範例程式設定</button>
+                <button class="btn btn-primary">{{ $t("judge.saveSampleCode") }}</button>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>輔助檔案</h4>
+            <h4>{{ $t("judge.library") }}</h4>
             <div class="row" v-for="(file,i) in data.data.library" :key="i">
                 <div class="col-auto">
                     <p>{{ file }}</p>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-danger" v-my-click="async ()=>await deleteLibrary(file)">刪除</button>
+                    <button class="btn btn-danger" v-my-click="async ()=>await deleteLibrary(file)">{{ $t("common.delete") }}</button>
                 </div>
             </div>
             <form v-my-submit="addLibrary">
                 <div class="row">
                     <div class="col-auto">
                         <select class="form-select" name="library" v-model="new_library">
-                            <option selected value="unknown">無</option>
+                            <option selected value="unknown">{{ $t("judge.none") }}</option>
                             <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{
                                     file.name
                                 }}
@@ -179,71 +180,71 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button class="btn btn-primary" :disabled="new_library=='unknown'">加入</button>
+                        <button class="btn btn-primary" :disabled="new_library=='unknown'">{{ $t("judge.addLibrary") }}</button>
                     </div>
                 </div>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>程式碼檢查器</h4>
-            <p>目前：{{ data.data.codechecker_source }}</p>
+            <h4>{{ $t("judge.codechecker") }}</h4>
+            <p>{{ $t("judge.current", {name: data.data.codechecker_source}) }}</p>
             <form v-my-submit="choose_codechecker">
                 <select class="form-select" name="my_codechecker" v-model="my_codechecker">
-                    <option selected value="unknown">無</option>
+                    <option selected value="unknown">{{ $t("judge.none") }}</option>
                     <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{ file.name }}</option>
                 </select>
                 <div class="radio-selector">
-                    <h4>程式碼檢查結果</h4>
+                    <h4>{{ $t("judge.codecheckerResult") }}</h4>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="codechecker_mode" id="codechecker_mode1"
                                value="disabled" v-model="codechecker_type">
                         <label class="form-check-label" for="codechecker_mode1">
-                            禁用
+                            {{ $t("judge.disabled") }}
                         </label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="codechecker_mode" id="codechecker_mode2"
                                value="public" v-model="codechecker_type">
                         <label class="form-check-label" for="codechecker_mode2">
-                            公開
+                            {{ $t("judge.public") }}
                         </label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="codechecker_mode" id="codechecker_mode3"
                                value="private" v-model="codechecker_type">
                         <label class="form-check-label" for="codechecker_mode3">
-                            保密
+                            {{ $t("judge.private") }}
                         </label>
                     </div>
                 </div>
                 <button class="btn btn-primary" :disabled="my_codechecker=='unknown'&&codechecker_type!='disabled'"
-                        v-my-click="choose_codechecker">儲存程式碼檢查器設定
+                        v-my-click="choose_codechecker">{{ $t("judge.saveCodechecker") }}
                 </button>
             </form>
         </div>
         <br>
         <div class="container-fluid">
-            <h4>自訂 summary</h4>
-            <p>
-                評測完所有測資後執行，決定最終的結果與分數。程式以 <code>summary &lt;meta.json&gt;</code> 執行，
-                從 JSON 檔讀取各測資結果，並在 stdout 輸出 JSON：<code>{"verdict": "OK", "score": 100, "message": "..."}</code>，
-                每個欄位都可省略（省略時沿用預設計分）。輸出不正確或程式出錯時，提交會判為 Judge Error。
-            </p>
-            <p>目前：{{ data.data.summary_source || "無（預設計分）" }}</p>
+            <h4>{{ $t("judge.summary") }}</h4>
+            <i18n-t keypath="judge.summaryHelp" tag="p" scope="global">
+                <template #command><code>summary &lt;meta.json&gt;</code></template>
+                <template #output><code>{"verdict": "OK", "score": 100, "message": "..."}</code></template>
+            </i18n-t>
+            <p>{{ $t("judge.current", {name: data.data.summary_source || $t("judge.summaryNone")}) }}</p>
             <form v-my-submit="choose_summary">
                 <select class="form-select" name="my_summary" v-model="my_summary">
-                    <option value="">無（預設計分）</option>
+                    <option value="">{{ $t("judge.summaryNone") }}</option>
                     <option :value="file.name" v-for="(file,i) in data.data.files" :key="i">{{ file.name }}</option>
                 </select>
-                <button class="btn btn-primary mt-2" type="button" v-my-click="choose_summary">儲存 summary 設定</button>
+                <button class="btn btn-primary mt-2" type="button" v-my-click="choose_summary">{{ $t("judge.saveSummary") }}</button>
             </form>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import {defineModel, onMounted, ref} from "vue";
+import {t} from "@/i18n";
+import {computed, defineModel, onMounted, ref} from "vue";
 import {CodecheckerMode, ProblemManageDetail, ProgramType} from "@/utils/problemdatas";
 import {show_modal} from "@/utils/modal";
 import {api, getParam} from "@/utils/tools";
@@ -263,11 +264,11 @@ const checker_name1 = ref("unknown");
 const checker_name2 = ref("unknown");
 
 type ProblemType = "batch" | "communication" | "output_only";
-const problem_type_names: { [key in ProblemType]: string } = {
-    batch: "一般 (Batch)",
-    communication: "互動 (Communication)",
-    output_only: "只提交輸出 (Output Only)",
-};
+const problem_type_names = computed<{ [key in ProblemType]: string }>(() => ({
+    batch: t("judge.typeBatch"),
+    communication: t("judge.typeCommunication"),
+    output_only: t("judge.typeOutputOnly"),
+}));
 const problem_type = ref<ProblemType>("batch");
 const my_interactor = ref("unknown");
 const interact_num = ref<number>(1);
@@ -302,9 +303,9 @@ async function choose_checker() {
         } else {
             data.value.data.checker_source.name = checker_name2.value;
         }
-        await show_modal("成功", "成功儲存checker");
+        await show_modal(t("common.success"), t("judge.checkerSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -325,9 +326,9 @@ async function choose_problem_type() {
         });
         data.value.data.is_interact = is_interact;
         data.value.data.output_only = problem_type.value == "output_only";
-        await show_modal("成功", "成功儲存題目類型");
+        await show_modal(t("common.success"), t("judge.problemTypeSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -344,9 +345,9 @@ async function choose_runner() {
         for (const k in runner_source.value) {
             data.value.data.runner_source[k] = runner_source.value[k];
         }
-        await show_modal("成功", "成功儲存runner");
+        await show_modal(t("common.success"), t("judge.runnerSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -360,9 +361,9 @@ async function choose_sample() {
         for (const k in default_code.value) {
             data.value.data.default_code[k] = default_code.value[k];
         }
-        await show_modal("成功", "成功儲存sample code");
+        await show_modal(t("common.success"), t("judge.sampleCodeSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -372,9 +373,9 @@ async function deleteLibrary(file: string) {
             name: file
         });
         data.value.data.library.splice(data.value.data.library.indexOf(file), 1);
-        await show_modal("成功", "成功移除library");
+        await show_modal(t("common.success"), t("judge.libraryRemoved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -384,9 +385,9 @@ async function addLibrary() {
             library: new_library.value
         });
         data.value.data.library.push(new_library.value);
-        await show_modal("成功", "成功追加library");
+        await show_modal(t("common.success"), t("judge.libraryAdded"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -397,9 +398,9 @@ async function choose_codechecker() {
             my_codechecker: my_codechecker.value
         });
         data.value.data.codechecker_source = my_codechecker.value;
-        await show_modal("成功", "成功儲存codechecker");
+        await show_modal(t("common.success"), t("judge.codecheckerSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -407,9 +408,9 @@ async function choose_summary() {
     try {
         await api.put("/problem/" + pid + "/manage/summary", {my_summary: my_summary.value});
         data.value.data.summary_source = my_summary.value;
-        await show_modal("成功", "成功儲存 summary 設定");
+        await show_modal(t("common.success"), t("judge.summarySaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

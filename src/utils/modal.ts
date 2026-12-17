@@ -15,6 +15,7 @@
  */
 
 import {Modal} from 'bootstrap';
+import {t} from "@/i18n";
 
 /**
  * Shows a Bootstrap modal and returns a promise that resolves when the modal is hidden.
@@ -24,7 +25,7 @@ import {Modal} from 'bootstrap';
  * @returns {Promise<void>}
  */
 export function show_modal(title: string, text: string, timeout?: number): Promise<void> {
-    if (!timeout && title === "成功") {
+    if (!timeout && title === t("common.success")) {
         timeout = 3000;
     }
     return new Promise((resolve) => {
@@ -95,7 +96,7 @@ export function double_check(title: string, subtitle?: string): Promise<boolean>
         }
 
         if (modalTitleEl) modalTitleEl.textContent = title;
-        if (modalBodyEl) modalBodyEl.textContent = subtitle || "請確認是否要繼續進行此操作。";
+        if (modalBodyEl) modalBodyEl.textContent = subtitle || t("common.confirmContinue");
 
         let closed = false;
 

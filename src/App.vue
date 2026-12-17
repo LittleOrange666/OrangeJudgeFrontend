@@ -20,7 +20,7 @@
     </div>
     <div id="main_area">
         <div v-if="clientState.loading" class="global-loading-overlay">
-            載入中...
+            {{ $t("common.loading") }}
         </div>
         <router-view/>
     </div>

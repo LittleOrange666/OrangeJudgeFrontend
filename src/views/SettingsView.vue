@@ -19,18 +19,18 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入頁面：{{ error }}</p>
+        <p>{{ $t("common.loadPageFailed", {error}) }}</p>
     </div>
     <div v-else>
         <div>
             <ul class="nav nav-tabs">
                 <li class="nav-item" role="presentation">
                     <a class="nav-link active" id="general_info_tab" data-bs-toggle="tab" data-bs-target="#general_info"
-                       type="button" role="tab" aria-controls="general_info" aria-selected="true">基本訊息</a>
+                       type="button" role="tab" aria-controls="general_info" aria-selected="true">{{ $t("settings.profile") }}</a>
                 </li>
                 <li class="nav-item" role="presentation">
                     <a class="nav-link" id="password_tab" data-bs-toggle="tab" data-bs-target="#password" type="button"
-                       role="tab" aria-controls="password" aria-selected="false">變更密碼</a>
+                       role="tab" aria-controls="password" aria-selected="false">{{ $t("settings.changePassword") }}</a>
                 </li>
                 <li class="nav-item" role="presentation">
                     <a class="nav-link" id="api_tab" data-bs-toggle="tab" data-bs-target="#api"

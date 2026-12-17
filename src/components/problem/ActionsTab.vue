@@ -16,16 +16,16 @@
 
 <template>
     <div>
-        <h3>背景操作紀錄</h3>
-        <div v-if="loading">載入中...</div>
-        <div v-else-if="error" class="alert alert-danger">無法載入背景操作紀錄：{{ error }}</div>
-        <p v-else-if="data.actions.length === 0">尚無背景操作</p>
+        <h3>{{ $t("problemManage.tabs.actions") }}</h3>
+        <div v-if="loading">{{ $t("common.loading") }}</div>
+        <div v-else-if="error" class="alert alert-danger">{{ $t("actions.loadFailed", {error}) }}</div>
+        <p v-else-if="data.actions.length === 0">{{ $t("actions.none") }}</p>
         <table v-else class="table table-hover">
             <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">操作</th>
-                <th scope="col">狀態</th>
+                <th scope="col">{{ $t("actions.action") }}</th>
+                <th scope="col">{{ $t("actions.status") }}</th>
                 <th scope="col"></th>
             </tr>
             </thead>
@@ -34,13 +34,13 @@
                 <th scope="row">{{ action.idx }}</th>
                 <td>{{ action.action }}</td>
                 <td>
-                    <span v-if="!action.completed" class="badge bg-secondary">執行中</span>
-                    <span v-else-if="action.success" class="badge bg-success">成功</span>
-                    <span v-else class="badge bg-danger">失敗</span>
+                    <span v-if="!action.completed" class="badge bg-secondary">{{ $t("actions.running") }}</span>
+                    <span v-else-if="action.success" class="badge bg-success">{{ $t("common.success") }}</span>
+                    <span v-else class="badge bg-danger">{{ $t("common.failure") }}</span>
                 </td>
                 <td>
                     <button class="btn btn-sm btn-outline-primary" v-my-click="() => showLog(action.idx)">
-                        查看紀錄
+                        {{ $t("actions.viewLog") }}
                     </button>
                 </td>
             </tr>
@@ -48,12 +48,13 @@
         </table>
         <div v-if="selected" class="mt-3">
             <h4>#{{ selected.idx }} {{ selected.action }}</h4>
-            <pre class="border rounded p-2 bg-body-tertiary">{{ selected.log || "(沒有紀錄)" }}</pre>
+            <pre class="border rounded p-2 bg-body-tertiary">{{ selected.log || $t("actions.noLog") }}</pre>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, ref} from "vue";
 import {api, getParam, useLoader} from "@/utils/tools";
 import {show_modal} from "@/utils/modal";
@@ -67,7 +68,7 @@ async function showLog(idx: number) {
     try {
         selected.value = await api.get("/problem/" + pid + "/actions/" + idx);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

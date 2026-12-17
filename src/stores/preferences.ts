@@ -16,9 +16,10 @@
 
 import {defineStore} from "pinia";
 import {computed, watch} from "vue";
-import {usePreferredDark, useStorage} from "@vueuse/core";
+import {usePreferredDark, usePreferredLanguages, useStorage} from "@vueuse/core";
 import hljsLight from "highlight.js/styles/github.css?inline";
 import hljsDark from "highlight.js/styles/github-dark.css?inline";
+import {i18n, type Locale, LOCALES} from "@/i18n";
 
 /** the user's choice; "auto" follows the operating system */
 export type ThemeMode = "light" | "dark" | "auto";
@@ -28,6 +29,20 @@ export type Theme = "light" | "dark";
 export const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
 /** localStorage key; index.html reads it too, to set the theme before the bundle loads */
 export const THEME_STORAGE_KEY = "orangejudge.theme";
+
+/** the user's language choice; "auto" follows the browser's languages */
+export type LocaleMode = Locale | "auto";
+export const LOCALE_STORAGE_KEY = "orangejudge.locale";
+
+/** the first supported locale among the browser's languages; Chinese of any region is shown as zh-TW */
+function detectLocale(languages: readonly string[]): Locale {
+    for (const lang of languages) {
+        const lower = lang.toLowerCase();
+        if (lower.startsWith("zh")) return "zh-TW";
+        if (lower.startsWith("en")) return "en";
+    }
+    return "zh-TW";
+}
 
 /**
  * Pinia store for client-side preferences, kept in localStorage.
@@ -40,7 +55,14 @@ export const usePreferencesStore = defineStore("preferences", () => {
         if (mode === "auto") return prefersDark.value ? "dark" : "light";
         return mode;
     });
-    return {theme, effectiveTheme};
+
+    const locale = useStorage<LocaleMode>(LOCALE_STORAGE_KEY, "auto");
+    const browserLanguages = usePreferredLanguages();
+    const effectiveLocale = computed<Locale>(() => {
+        if ((LOCALES as readonly string[]).includes(locale.value)) return locale.value as Locale;
+        return detectLocale(browserLanguages.value);
+    });
+    return {theme, effectiveTheme, locale, effectiveLocale};
 });
 
 let hljsStyle: HTMLStyleElement | null = null;
@@ -62,4 +84,16 @@ function applyTheme(theme: Theme) {
 export function installTheme() {
     const store = usePreferencesStore();
     watch(() => store.effectiveTheme, applyTheme, {immediate: true});
+}
+
+/**
+ * Keeps vue-i18n's locale and the page's lang attribute in step with the language preference.
+ * Call once, after pinia is installed.
+ */
+export function installLocale() {
+    const store = usePreferencesStore();
+    watch(() => store.effectiveLocale, (locale) => {
+        i18n.global.locale.value = locale;
+        document.documentElement.lang = locale;
+    }, {immediate: true});
 }

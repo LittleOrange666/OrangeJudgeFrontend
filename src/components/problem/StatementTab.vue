@@ -16,35 +16,35 @@
 
 <template>
     <div>
-        <h3>題敘</h3>
+        <h3>{{ $t("problemManage.tabs.statement") }}</h3>
         <div class="container-fluid">
             <div class="mb-3">
-                <label class="form-label">題目敘述</label>
-                <VMarkdownEditor v-model="main" locale="zh"/>
+                <label class="form-label">{{ $t("statement.main") }}</label>
+                <VMarkdownEditor v-model="main" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
-                <label class="form-label">輸入說明</label>
-                <VMarkdownEditor v-model="input" locale="zh"/>
+                <label class="form-label">{{ $t("statement.input") }}</label>
+                <VMarkdownEditor v-model="input" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
-                <label class="form-label">輸出說明</label>
-                <VMarkdownEditor v-model="output" locale="zh"/>
+                <label class="form-label">{{ $t("statement.output") }}</label>
+                <VMarkdownEditor v-model="output" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
-                <label class="form-label">互動說明</label>
-                <VMarkdownEditor v-model="interaction" locale="zh"/>
+                <label class="form-label">{{ $t("statement.interaction") }}</label>
+                <VMarkdownEditor v-model="interaction" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
-                <label class="form-label">配分</label>
-                <VMarkdownEditor v-model="scoring" locale="zh"/>
+                <label class="form-label">{{ $t("statement.scoring") }}</label>
+                <VMarkdownEditor v-model="scoring" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
                 <label class="form-label">Note</label>
-                <VMarkdownEditor v-model="note" locale="zh"/>
+                <VMarkdownEditor v-model="note" :locale="mdLocale"/>
             </div>
             <div class="mb-3">
                 <label class="form-label">Custom full Markdown</label>
-                <VMarkdownEditor v-model="full" locale="zh"/>
+                <VMarkdownEditor v-model="full" :locale="mdLocale"/>
             </div>
             <div class="card card-body">
                 <div class="row" v-for="(sample,i) in samples" :key="i">
@@ -59,22 +59,26 @@
                                   rows="3" v-model="sample.out_txt"></textarea>
                     </div>
                     <div class="col">
-                        <button class="btn btn-danger" v-my-click="async ()=>await removeSample(i)">刪除範例</button>
+                        <button class="btn btn-danger" v-my-click="async ()=>await removeSample(i)">{{ $t("statement.removeSample") }}</button>
                     </div>
                 </div>
-                <button class="btn btn-success" v-my-click="addSample">新增範例</button>
+                <button class="btn btn-success" v-my-click="addSample">{{ $t("statement.addSample") }}</button>
             </div>
-            <button class="btn btn-primary" v-my-click="handleSave">儲存</button>
+            <button class="btn btn-primary" v-my-click="handleSave">{{ $t("common.save") }}</button>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import {defineModel, onMounted, ref} from "vue";
+import {currentLocale, t} from "@/i18n";
+import {computed, defineModel, onMounted, ref} from "vue";
 import {ManualSample, ProblemManageDetail} from "@/utils/problemdatas";
 import {api, getParam} from "@/utils/tools";
 // noinspection TypeScriptCheckImport
 import {VMarkdownEditor} from 'vue3-markdown';
+
+// the markdown editor has its own UI strings, in "zh" (Simplified Chinese) or "en"
+const mdLocale = computed(() => currentLocale().startsWith("zh") ? "zh" : "en");
 import {show_modal} from "@/utils/modal";
 
 const data = defineModel<ProblemManageDetail>({required: true});
@@ -114,10 +118,10 @@ async function handleSave() {
             statement_type: "md",
             samples: JSON.stringify(samples.value),
         });
-        await show_modal("成功", "成功儲存");
+        await show_modal(t("common.success"), t("common.saved"));
         await save_to_data();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

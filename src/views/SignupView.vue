@@ -17,17 +17,17 @@
 <template>
     <form v-my-submit="handleSignup">
         <div class="mb-3 col-7 offset-2">
-            <label for="email" class="form-label">電子信箱</label>
+            <label for="email" class="form-label">{{ $t("auth.email") }}</label>
             <div class="input-group mb-3">
                 <input type="email" class="form-control" id="email" v-model="email" placeholder="email" required>
                 <button class="btn btn-outline-secondary" type="button" v-my-click="getCode" v-if="need_verify">
-                    取得驗證碼
+                    {{ $t("auth.getCode") }}
                 </button>
             </div>
         </div>
         <div class="mb-3 col-7 offset-2" v-if="need_verify">
-            <label for="verify" class="form-label">驗證碼</label>
-            <input type="text" class="form-control" id="verify" v-model="verify" placeholder="驗證碼" required>
+            <label for="verify" class="form-label">{{ $t("auth.verifyCode") }}</label>
+            <input type="text" class="form-control" id="verify" v-model="verify" :placeholder="$t('auth.verifyCode')" required>
         </div>
         <div class="mb-3 col-7 offset-2">
             <label for="user_id" class="form-label">User Id</label>
@@ -35,24 +35,25 @@
                    pattern="^[A-Za-z0-9_]{2,80}$">
         </div>
         <div class="mb-3 col-7 offset-2">
-            <label for="password" class="form-label">密碼</label>
-            <input type="password" class="form-control" id="password" v-model="password" placeholder="密碼" required
+            <label for="password" class="form-label">{{ $t("auth.password") }}</label>
+            <input type="password" class="form-control" id="password" v-model="password" :placeholder="$t('auth.password')" required
                    pattern="^.{6,}$">
         </div>
         <div class="mb-3 col-7 offset-2">
-            <label for="password_again" class="form-label">重複密碼</label>
+            <label for="password_again" class="form-label">{{ $t("auth.passwordAgain") }}</label>
             <input type="password" class="form-control" id="password_again" v-model="password_again"
-                   placeholder="重複密碼"
+                   :placeholder="$t('auth.passwordAgain')"
                    required>
         </div>
         <div class="mb-3 col-7 offset-2">
-            <button class="btn btn-primary submitter" id="do_signup_btn" data-msg-type-400="return">註冊</button>
+            <button class="btn btn-primary submitter" id="do_signup_btn" data-msg-type-400="return">{{ $t("route.signup") }}</button>
         </div>
         <div v-if="error" class="alert alert-danger col-5 offset-2">{{ error }}</div>
     </form>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, onMounted, ref} from 'vue';
 import {useAuthStore} from '@/stores/auth';
 import {useServerInfoStore} from "@/stores/serverInfo";
@@ -88,9 +89,9 @@ const getCode = async () => {
         await api.post("/accounts/get_code", {
             email: email.value
         });
-        await show_modal("成功", "驗證碼已發送至'" + email.value + "'，十分鐘內有效");
+        await show_modal(t("common.success"), t("auth.codeSent", {email: email.value}));
     } catch (error) {
-        await show_modal("錯誤", "獲取失敗");
+        await show_modal(t("common.error"), t("auth.getCodeFailed"));
     }
 };
 
@@ -107,10 +108,10 @@ const handleSignup = async () => {
             verify: verify.value
         })
         await authStore.checkLoginStatus(true);
-        await show_modal("成功", "註冊成功");
+        await show_modal(t("common.success"), t("signup.success"));
         await goNext();
     } catch (err) {
-        error.value = err.response?.data?.message || '帳號或密碼錯誤，請重新嘗試。';
+        error.value = err.response?.data?.message || t('login.wrongCredentials');
         console.error('Signup Error:', err);
     } finally {
         isLoading.value = false;

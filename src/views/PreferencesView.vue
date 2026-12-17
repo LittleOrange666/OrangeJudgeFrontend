@@ -16,30 +16,50 @@
 
 <template>
     <div class="mt-3">
-        <p class="text-body-secondary">偏好設定只儲存在這個瀏覽器。</p>
+        <p class="text-body-secondary">{{ $t("preferences.storedLocally") }}</p>
         <div class="mb-3">
-            <div class="form-label">配色</div>
-            <div class="btn-group" role="group" aria-label="配色">
-                <template v-for="option in options" :key="option.value">
+            <div class="form-label">{{ $t("preferences.language") }}</div>
+            <div class="btn-group" role="group" :aria-label="$t('preferences.language')">
+                <template v-for="option in localeOptions" :key="option.value">
+                    <input type="radio" class="btn-check" name="locale" :id="`locale-${option.value}`"
+                           :value="option.value" v-model="preferences.locale" autocomplete="off">
+                    <label class="btn btn-outline-primary" :for="`locale-${option.value}`">{{ option.label }}</label>
+                </template>
+            </div>
+            <div class="form-text" v-if="preferences.locale === 'auto'">
+                {{ $t("preferences.browserLanguage", {name: LOCALE_NAMES[preferences.effectiveLocale]}) }}
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-label">{{ $t("preferences.theme") }}</div>
+            <div class="btn-group" role="group" :aria-label="$t('preferences.theme')">
+                <template v-for="option in themeOptions" :key="option.value">
                     <input type="radio" class="btn-check" name="theme" :id="`theme-${option.value}`"
                            :value="option.value" v-model="preferences.theme" autocomplete="off">
                     <label class="btn btn-outline-primary" :for="`theme-${option.value}`">{{ option.label }}</label>
                 </template>
             </div>
             <div class="form-text" v-if="preferences.theme === 'auto'">
-                目前系統使用{{ preferences.effectiveTheme === "dark" ? "深色" : "淺色" }}模式
+                {{ preferences.effectiveTheme === "dark" ? $t("preferences.systemDark") : $t("preferences.systemLight") }}
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import {type ThemeMode, usePreferencesStore} from "@/stores/preferences";
+import {computed} from "vue";
+import {type LocaleMode, type ThemeMode, usePreferencesStore} from "@/stores/preferences";
+import {LOCALE_NAMES, LOCALES, t} from "@/i18n";
 
 const preferences = usePreferencesStore();
-const options: { value: ThemeMode, label: string }[] = [
-    {value: "light", label: "淺色"},
-    {value: "dark", label: "深色"},
-    {value: "auto", label: "跟隨系統"},
-];
+const themeOptions = computed<{ value: ThemeMode, label: string }[]>(() => [
+    {value: "light", label: t("preferences.themeLight")},
+    {value: "dark", label: t("preferences.themeDark")},
+    {value: "auto", label: t("preferences.themeAuto")},
+]);
+// language names stay in their own language, so a user who picked the wrong one can still find theirs
+const localeOptions = computed<{ value: LocaleMode, label: string }[]>(() => [
+    ...LOCALES.map(locale => ({value: locale, label: LOCALE_NAMES[locale]})),
+    {value: "auto", label: t("preferences.languageAuto")},
+]);
 </script>

@@ -14,25 +14,19 @@
  * GNU Affero General Public License for more details.
  */
 
+import {i18n, t} from "@/i18n";
+
 /**
- * Represents the mapping of result codes to their corresponding display names.
- * Each entry is a tuple where the first element is the result code (in English)
- * and the second element is the display name (in Chinese).
+ * Result codes that submissions can be filtered by; each one's display name is the i18n key verdict.<code>.
  */
-export const can_filter_results: [string, string][] = [
-    ["OK", "通過"], // Passed
-    ["WA", "錯誤答案"], // Wrong Answer
-    ["PE", "格式錯誤"], // Presentation Error
-    ["TLE", "超時"], // Time Limit Exceeded
-    ["MLE", "記憶體超限"], // Memory Limit Exceeded
-    ["RE", "執行期間錯誤"], // Runtime Error
-    ["CE", "編譯錯誤"], // Compilation Error
-    ["FAIL", "評測失敗"], // Evaluation Failed
-    ["PARTIAL", "部分正確"], // Partially Correct
-    ["PENDING", "等待中"], // Pending
-    ["JE", "系統錯誤"], // System Error
-    ["RF", "評測被拒絕"] // Judgement Rejected
-];
+const filter_result_codes = ["OK", "WA", "PE", "TLE", "MLE", "RE", "CE", "FAIL", "PARTIAL", "PENDING", "JE", "RF"];
+
+/**
+ * The result codes that submissions can be filtered by, each with its display name in the current language.
+ * @returns [code, display name] pairs
+ */
+export const can_filter_results = (): [string, string][] =>
+    filter_result_codes.map(code => [code, t(`verdict.${code}`)]);
 
 /**
  * The default programming language used in the system.
@@ -67,14 +61,11 @@ export const result_css_class = (result: string) => {
 export const default_page_size = "12";
 
 /**
- * Maps contest statuses to their corresponding display names in Chinese.
+ * The display name of a contest status (practice, waiting, running...) in the current language.
+ * @param status the status from the API
+ * @returns the display name, or "???" for an unknown status
  */
-export const contest_status_text: { [key: string]: string } = {
-    "practice": "練習模式", // Practice Mode
-    "waiting_virtual": "等待模擬競賽開始", // Waiting for Virtual Contest to Start
-    "waiting": "等待競賽開始", // Waiting for Contest to Start
-    "running": "競賽進行中", // Contest Running
-    "running_virtual": "模擬競賽進行中", // Virtual Contest Running
-    "guest": "僅觀看", // Guest Mode
-    "testing": "測試模式" // Testing Mode
+export const contest_status_text = (status: string): string => {
+    const key = `contestStatus.${status}`;
+    return i18n.global.te(key) ? t(key) : "???";
 };

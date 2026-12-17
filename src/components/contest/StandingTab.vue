@@ -18,14 +18,14 @@
     <div>
         <div class="row">
             <div class="col-auto">
-                <button class="btn btn-primary" v-my-click="refresh" :disabled="standingLoading">刷新</button>
+                <button class="btn btn-primary" v-my-click="refresh" :disabled="standingLoading">{{ $t("common.refresh") }}</button>
             </div>
             <div class="form-check col-auto">
                 <input class="form-check-input" type="checkbox" value="" v-model="autoRefresh"
                        id="standing_auto_refresh"
                        :disabled="standingLoading">
                 <label class="form-check-label" for="standing_auto_refresh">
-                    自動刷新
+                    {{ $t("standing.autoRefresh") }}
                 </label>
             </div>
             <div class="form-check col-auto">
@@ -33,7 +33,7 @@
                        id="standing_official_only"
                        :disabled="standingLoading">
                 <label class="form-check-label" for="standing_official_only">
-                    僅正式排名
+                    {{ $t("standing.officialOnly") }}
                 </label>
             </div>
         </div>
@@ -41,7 +41,7 @@
             <p>Loading...</p>
         </div>
         <div v-else-if="standingError" class="alert alert-danger">
-            <p>無法載入頁面：{{ standingError }}</p>
+            <p>{{ $t("common.loadPageFailed", {error: standingError}) }}</p>
         </div>
         <table class="table table-hover table-striped" v-else>
             <thead>
@@ -60,6 +60,7 @@
     </div>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, onMounted, ref, watch} from 'vue';
 import {ContestDetail, ContestStanding} from "@/utils/datatypes";
 import {getParam, useLoader} from "@/utils/tools";
@@ -94,7 +95,7 @@ async function refreshStanding() {
         if (data.rule === "ioi") contents.value = resolveIOI(data, officialOnly.value);
         else contents.value = resolveICPC(data, officialOnly.value);
     }catch (err){
-        await show_modal("錯誤","無法載入記分板");
+        await show_modal(t("common.error"), t("standing.loadFailed"));
     }
 }
 

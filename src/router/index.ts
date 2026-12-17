@@ -20,6 +20,8 @@ import {show_modal} from "@/utils/modal";
 import {routes} from "@/router/routes";
 import {useClientStore} from "@/stores/clientState";
 import {hasPermission} from "@/utils/accounts";
+import {watch} from "vue";
+import {i18n, t} from "@/i18n";
 
 interface navItem {
     text: (to: RouteLocation) => string,
@@ -29,6 +31,7 @@ interface navItem {
 declare module 'vue-router' {
     // noinspection JSUnusedGlobalSymbols
     interface RouteMeta {
+        /** i18n key of the page title, e.g. "route.home" */
         pageTitle: string
         redirectIfLoggedIn?: boolean
         requiresAuth?: boolean,
@@ -42,45 +45,67 @@ const router = createRouter({
     routes
 });
 
-export function updateTitle(pageName?: string) {
-    pageName = pageName || '找不到頁面';
-    const appTitleBase = 'OrangeJudge';
-    document.title = `${pageName} | ${appTitleBase}`;
+/** Text shown in the page: a function is called again when the language changes. */
+type Text = string | (() => string);
+
+const textOf = (txt: Text) => typeof txt === "function" ? txt() : txt;
+
+let currentTitle: Text = "";
+
+function renderTitle() {
+    const title = textOf(currentTitle);
+    // empty until the first navigation sets it (the language is applied before that)
+    if (title) document.title = `${title} | OrangeJudge`;
 }
 
-export function addNavLink(txt: string, link: string) {
-    if (!txt || !link) return;
+/** Sets the document title to a page name, e.g. () => t("route.problem") + " - " + name. */
+export function setTitle(title: Text) {
+    currentTitle = title;
+    renderTitle();
+}
+
+/** Sets the document title from an i18n key (see RouteMeta.pageTitle). */
+export function updateTitle(pageTitle?: string) {
+    setTitle(() => t(pageTitle || 'route.notFound'));
+}
+
+/** the page-specific nav bar items and their text, kept to translate them again */
+let navTexts: [HTMLAnchorElement, Text][] = [];
+
+function addNavItem(txt: Text, a: HTMLAnchorElement) {
     const li = document.createElement("li");
     li.className = "nav-item temp-nav-item";
-    const a = document.createElement("a");
-    a.href = link;
-    a.textContent = txt;
+    a.textContent = textOf(txt);
     a.className = "nav-link active";
     li.appendChild(a);
+    navTexts.push([a, txt]);
     // null before the app is mounted (direct page loads); main.ts calls applyNavItems() after mounting
     document.getElementById("navbarFirstBlock")?.appendChild(li);
 }
 
-export function addNavBtn(txt: string, func: Function) {
-    if (!txt || !func) return;
-    const li = document.createElement("li");
-    li.className = "nav-item temp-nav-item";
+export function addNavLink(txt: Text, link: string) {
+    if (!textOf(txt) || !link) return;
+    const a = document.createElement("a");
+    a.href = link;
+    addNavItem(txt, a);
+}
+
+export function addNavBtn(txt: Text, func: Function) {
+    if (!textOf(txt) || !func) return;
     const a = document.createElement("a");
     a.href = "#";
     a.addEventListener("click", function (e) {
         e.preventDefault();
         func();
     });
-    a.textContent = txt;
-    a.className = "nav-link active";
-    li.appendChild(a);
-    document.getElementById("navbarFirstBlock")?.appendChild(li);
+    addNavItem(txt, a);
 }
 
 export function clearNav() {
     for (const o of document.querySelectorAll(".temp-nav-item")) {
         o.remove();
     }
+    navTexts = [];
 }
 
 /** Replaces the page-specific nav bar links with those of the route's navItems. */
@@ -88,7 +113,7 @@ export function applyNavItems(to: RouteLocation) {
     clearNav();
     if (to.meta.navItems) {
         for (const o of to.meta.navItems) {
-            addNavLink(o.text(to), o.link(to));
+            addNavLink(() => o.text(to), o.link(to));
         }
     }
 }
@@ -105,7 +130,7 @@ router.beforeEach(async (to: RouteLocation, from: RouteLocation) => {
             return {
                 name: 'home',
                 query: {
-                    msg: "Login error when visiting " + to.fullPath
+                    msg: t("route.loginErrorVisiting", {path: to.fullPath})
                 }
             };
         }
@@ -120,7 +145,7 @@ router.beforeEach(async (to: RouteLocation, from: RouteLocation) => {
         return {
             name: 'home',
             query: {
-                msg: "You don't have permission to visit " + to.fullPath
+                msg: t("route.noPermission", {path: to.fullPath})
             }
         };
     }
@@ -128,7 +153,7 @@ router.beforeEach(async (to: RouteLocation, from: RouteLocation) => {
         return {
             name: 'home',
             query: {
-                msg: "Already have logged in"
+                msg: t("route.alreadyLoggedIn")
             }
         };
     }
@@ -138,7 +163,7 @@ router.beforeEach(async (to: RouteLocation, from: RouteLocation) => {
 
 router.onError(async (error: Error) => {
     console.log(error);
-    await show_modal("網站錯誤", error.message);
+    await show_modal(t("common.siteError"), error.message);
     await router.push("/");
 });
 
@@ -147,6 +172,12 @@ router.afterEach(async () => {
         const clientState = useClientStore();
         clientState.setLoading(false);
     }, 0);
+});
+
+// the title and the page-specific nav items are translated text: redo them when the language changes
+watch(i18n.global.locale, () => {
+    renderTitle();
+    for (const [a, txt] of navTexts) a.textContent = textOf(txt);
 });
 
 export default router;

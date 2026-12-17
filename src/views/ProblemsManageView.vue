@@ -15,12 +15,12 @@
   -->
 
 <template>
-    <h1>題目管理</h1>
+    <h1>{{ $t("route.problemsManage") }}</h1>
     <table class="table table-hover table-striped" v-if="ok">
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">名稱</th>
+            <th scope="col">{{ $t("common.name") }}</th>
         </tr>
         </thead>
         <tbody>
@@ -37,19 +37,20 @@
     <PageBar :page_manager="page_manager"/>
     <form v-my-submit="create_problem">
         <div class="mb-3">
-            <label for="title_input" class="form-label">題目ID(留空會自動生成)</label>
+            <label for="title_input" class="form-label">{{ $t("problemsManage.pidHint") }}</label>
             <input type="text" class="form-control" id="pid_input" v-model="pid">
         </div>
         <div class="mb-3">
-            <label for="title_input" class="form-label">題目名稱</label>
+            <label for="title_input" class="form-label">{{ $t("problemsManage.title") }}</label>
             <input type="text" class="form-control" id="title_input" required v-model="title">
         </div>
         <button class="btn btn-primary">
-            儲存
+            {{ $t("common.save") }}
         </button>
     </form>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {usePage} from "@/utils/page";
 import PageBar from "@/components/PageBar.vue";
 import {onMounted, ref} from "vue";
@@ -80,7 +81,7 @@ async function create_problem(){
         const router = useRouter();
         await router.push("/admin/problem/"+res_pid);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 onMounted(async () => {

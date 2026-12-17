@@ -17,6 +17,7 @@
 import axios, {AxiosError} from "axios";
 import {Ref, ref} from "vue";
 import {useRoute} from "vue-router";
+import {currentLocale, t} from "@/i18n";
 
 /**
  * Custom error class for API errors.
@@ -76,7 +77,7 @@ function resolveError(err: AxiosError): ApiError {
                 }
             }
             if (data && data.log_uid) {
-                message += "\n錯誤紀錄編號：" + data.log_uid;
+                message += "\n" + t("common.errorLogId", {id: data.log_uid});
             }
         } else {
             message = err.message;
@@ -166,7 +167,7 @@ export const api = {
  * @returns A formatted date-time string.
  */
 export function timestamp_to_str(i: string | number): string {
-    return new Date(+i * 1000).toLocaleString()
+    return new Date(+i * 1000).toLocaleString(currentLocale())
 }
 
 /**

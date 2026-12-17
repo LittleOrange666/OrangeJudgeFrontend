@@ -15,26 +15,26 @@
   -->
 
 <template>
-    <h1>競賽列表</h1>
+    <h1>{{ $t("route.contests") }}</h1>
     <form v-if="hasProblemPermission" v-my-submit="handleCreate">
         <div class="row">
             <div class="col-auto">
-                <input type="text" class="form-control" v-model="contest_name" placeholder="競賽名稱"
+                <input type="text" class="form-control" v-model="contest_name" :placeholder="$t('contests.name')"
                        pattern="^.{1,120}$"
                        required>
             </div>
             <div class="col-auto">
-                <button class="btn btn-primary" :disabled="contest_name==''">建立新的競賽</button>
+                <button class="btn btn-primary" :disabled="contest_name==''">{{ $t("contests.create") }}</button>
             </div>
         </div>
     </form>
     <table class="table table-hover table-striped" v-if="ok">
         <thead>
         <tr>
-            <th scope="col">競賽名稱</th>
-            <th scope="col">開始時間</th>
-            <th scope="col">持續時間</th>
-            <th scope="col">操作</th>
+            <th scope="col">{{ $t("contests.name") }}</th>
+            <th scope="col">{{ $t("contests.startTime") }}</th>
+            <th scope="col">{{ $t("contests.duration") }}</th>
+            <th scope="col">{{ $t("contests.actions") }}</th>
         </tr>
         </thead>
         <tbody>
@@ -49,14 +49,14 @@
                     <div class="row">
                         <div class="col-auto" v-if="content['can_register']">
                             <button class="btn btn-danger" v-if="content.is_registered"
-                                    v-my-click="async()=>await handleUnregister(content.cid)">取消註冊
+                                    v-my-click="async()=>await handleUnregister(content.cid)">{{ $t("contests.unregister") }}
                             </button>
                             <button class="btn btn-primary" v-else
-                                    v-my-click="async()=>await handleRegister(content.cid)">註冊
+                                    v-my-click="async()=>await handleRegister(content.cid)">{{ $t("contests.register") }}
                             </button>
                         </div>
                         <div class="col-auto" v-if="content.can_virtual">
-                            <router-link class="btn btn-secondary" :to="`/virtual_register/${content.cid}`">模擬註冊
+                            <router-link class="btn btn-secondary" :to="`/virtual_register/${content.cid}`">{{ $t("route.virtualRegister") }}
                             </router-link>
                         </div>
                     </div>
@@ -68,6 +68,7 @@
     <PageBar :page_manager="page_manager"/>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {usePage} from "@/utils/page";
 import PageBar from "@/components/PageBar.vue";
 import {onMounted, ref} from "vue";
@@ -90,27 +91,27 @@ const handleCreate = async () => {
         const idx = data["contest_id"];
         await router.push(`/contest/${idx}`);
     } catch (err) {
-        await show_modal("創建失敗", err.message);
+        await show_modal(t("contests.createFailed"), err.message);
     }
 };
 
 const handleRegister = async (cid) => {
     try {
         await api.post("/contest/" + cid + "/register");
-        await show_modal("成功", "成功註冊");
+        await show_modal(t("common.success"), t("contests.registered"));
         await page_manager.refresh();
     } catch (err) {
-        await show_modal("註冊失敗", err.message);
+        await show_modal(t("contests.registerFailed"), err.message);
     }
 };
 
 const handleUnregister = async (cid) => {
     try {
         await api.post("/contest/" + cid + "/unregister");
-        await show_modal("成功", "成功取消註冊");
+        await show_modal(t("common.success"), t("contests.unregistered"));
         await page_manager.refresh();
     } catch (err) {
-        await show_modal("取消註冊失敗", err.message);
+        await show_modal(t("contests.unregisterFailed"), err.message);
     }
 };
 

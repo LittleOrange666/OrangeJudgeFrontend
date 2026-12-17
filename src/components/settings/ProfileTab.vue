@@ -16,7 +16,7 @@
 
 <template>
     <div>
-        <h3>基本訊息</h3>
+        <h3>{{ $t("settings.profile") }}</h3>
         <form v-my-submit="handleSave">
             <input type="hidden" name="action" value="general_info">
             <div class="mb-3">
@@ -28,16 +28,17 @@
                 <input type="text" class="form-control" v-model="email" disabled>
             </div>
             <div class="mb-3">
-                <label for="display_name_input" class="form-label">顯示名稱</label>
+                <label for="display_name_input" class="form-label">{{ $t("settings.displayName") }}</label>
                 <input type="text" class="form-control" v-model="display_name"
                        id="display_name_input" required pattern="^.{1,120}$">
             </div>
-            <button class="btn btn-primary">儲存</button>
+            <button class="btn btn-primary">{{ $t("common.save") }}</button>
         </form>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, onMounted, ref} from "vue";
 import {UserSettings} from "@/utils/datatypes";
 import {show_modal} from "@/utils/modal";
@@ -60,10 +61,10 @@ async function handleSave() {
         await api.put(`/accounts/settings/profile`, {
             display_name: display_name.value,
         });
-        await show_modal("成功", "成功儲存");
+        await show_modal(t("common.success"), t("common.saved"));
         await router.go(0);
     } catch (error) {
-        await show_modal("失敗", error.message);
+        await show_modal(t("common.failure"), error.message);
     }
 }
 

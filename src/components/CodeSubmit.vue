@@ -27,7 +27,7 @@
             <CodeEditor id="code-textarea" v-model="code" :lang="lang" :autofocus="true"/>
         </div>
         <div class="mb-3">
-            <button class="btn btn-primary mb-3">提交</button>
+            <button class="btn btn-primary mb-3">{{ $t("common.submit") }}</button>
         </div>
         <div v-if="error" class="alert alert-danger col-5 offset-2">{{ error }}</div>
     </form>
@@ -38,6 +38,7 @@ import {useJudgeInfoStore} from '@/stores/judgeInfo';
 import {default_lang} from "@/utils/constants";
 import {storeToRefs} from "pinia";
 import {api} from "@/utils/tools";
+import {t} from "@/i18n";
 import {useRouter} from "vue-router";
 import {useLocalStorage} from "@vueuse/core";
 import CodeEditor from "@/components/CodeEditor.vue";
@@ -76,7 +77,7 @@ const handleSubmit = async () => {
         const link = "/submission/" + idx;
         await router.push(link);
     } catch (err) {
-        error.value = err.message || '發生未知錯誤';
+        error.value = err.message || t('common.unknownError');
     }
 };
 

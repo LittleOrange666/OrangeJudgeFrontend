@@ -16,17 +16,17 @@
 
 <template>
     <div>
-        <h3>測資</h3>
+        <h3>{{ $t("problemManage.tabs.tests") }}</h3>
         <div class="container-fluid">
-            <h4>分組</h4>
+            <h4>{{ $t("tests.groups") }}</h4>
             <div class="row g-3">
                 <div class="col-auto">
-                    <label for="group_name_input" class="visually-hidden">名稱</label>
-                    <input type="text" class="form-control" v-model="new_group_name" placeholder="名稱">
+                    <label for="group_name_input" class="visually-hidden">{{ $t("common.name") }}</label>
+                    <input type="text" class="form-control" v-model="new_group_name" :placeholder="$t('common.name')">
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-primary mb-3" v-my-click="createGroup" :disabled="new_group_name == ''">
-                        新增分組
+                        {{ $t("tests.addGroup") }}
                     </button>
                 </div>
             </div>
@@ -34,11 +34,11 @@
                 <table class="table table-hover">
                     <thead>
                     <tr>
-                        <th scope="col">名稱</th>
-                        <th scope="col">相依性</th>
-                        <th scope="col">給分規則</th>
-                        <th scope="col">配分</th>
-                        <th scope="col">刪除</th>
+                        <th scope="col">{{ $t("common.name") }}</th>
+                        <th scope="col">{{ $t("tests.dependency") }}</th>
+                        <th scope="col">{{ $t("tests.rule") }}</th>
+                        <th scope="col">{{ $t("statement.scoring") }}</th>
+                        <th scope="col">{{ $t("common.delete") }}</th>
                     </tr>
                     </thead>
                     <tbody id="group_list">
@@ -57,7 +57,7 @@
                                      v-if="Object.keys(data.data.groups).some(k0=>k0!=k && !group.dependency.includes(k0 as string))">
                                     <select class="form-select" aria-label="select dependency"
                                             v-model="dependencies[k]">
-                                        <option value="undefined">選擇一個分組</option>
+                                        <option value="undefined">{{ $t("tests.chooseGroup") }}</option>
                                         <template v-for="k0 in Object.keys(data.data.groups)" :key="k0">
                                             <option v-if="k0!=k && !group.dependency.includes(k0 as string)"
                                                     :value="k0">{{ k0 }}
@@ -74,8 +74,8 @@
                         <td>
                             <select class="form-select form-control"
                                     v-model="group.rule">
-                                <option value="min">最小值</option>
-                                <option value="avg">平均值</option>
+                                <option value="min">{{ $t("tests.ruleMin") }}</option>
+                                <option value="avg">{{ $t("tests.ruleAvg") }}</option>
                             </select>
                         </td>
                         <td>
@@ -85,29 +85,29 @@
                         <td>
                             <button type="button" class="btn btn-danger"
                                     v-my-click="async ()=>await removeGroup(k as string)"
-                                    :disabled="'default' == k">刪除
+                                    :disabled="'default' == k">{{ $t("common.delete") }}
                             </button>
                         </td>
                     </tr>
                     </tbody>
                 </table>
-                <button type="submit" class="btn btn-primary">儲存</button>
+                <button type="submit" class="btn btn-primary">{{ $t("common.save") }}</button>
             </form>
         </div>
         <br>
         <div class="card card-body">
             <form v-my-submit="uploadZip">
-                <h4>快速新增</h4>
+                <h4>{{ $t("tests.quickAdd") }}</h4>
                 <div class="mb-3">
                     <input type="file" class="form-control" accept=".zip" name="zip_file" id="testcase_zip_upload" required>
                 </div>
                 <div class="mb-3">
                     <div class="row">
                         <div class="col">
-                            <input placeholder="輸入檔名後綴" v-model="input_ext" required>
+                            <input :placeholder="$t('tests.inputExt')" v-model="input_ext" required>
                         </div>
                         <div class="col">
-                            <input placeholder="輸出檔名後綴" v-model="output_ext" required>
+                            <input :placeholder="$t('tests.outputExt')" v-model="output_ext" required>
                         </div>
                         <div class="col"></div>
                         <div class="col"></div>
@@ -117,57 +117,57 @@
                     <button class="btn btn-primary" type="submit">
                     <span class="visually-hidden spinner-border spinner-border-sm" role="status"
                           aria-hidden="true"></span>
-                        上傳zip檔
+                        {{ $t("importTab.uploadZip") }}
                     </button>
                 </div>
             </form>
         </div>
         <div class="card card-body">
             <form v-my-submit="uploadTestcase">
-                <h4>手動新增</h4>
+                <h4>{{ $t("tests.manualAdd") }}</h4>
                 <div class="container">
                     <div class="row">
                         <div class="col">
-                            <label for="testcase_input_name" class="form-label">輸入檔名</label>
+                            <label for="testcase_input_name" class="form-label">{{ $t("tests.inputName") }}</label>
                             <input class="form-control" v-model="testcase_input_name" id="testcase_input_name" required>
                         </div>
                         <div class="col">
-                            <label for="testcase_output_name" class="form-label">輸出檔名</label>
+                            <label for="testcase_output_name" class="form-label">{{ $t("tests.outputName") }}</label>
                             <input class="form-control" v-model="testcase_output_name" id="testcase_output_name"
                                    required>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col">
-                            <label for="testcase_input_content" class="form-label">輸入內容</label>
+                            <label for="testcase_input_content" class="form-label">{{ $t("tests.inputContent") }}</label>
                             <textarea rows="3" class="form-control" v-model="testcase_input_content"
                                       id="testcase_input_content"></textarea>
                         </div>
                         <div class="col">
-                            <label for="testcase_output_content" class="form-label">輸出內容</label>
+                            <label for="testcase_output_content" class="form-label">{{ $t("tests.outputContent") }}</label>
                             <textarea rows="3" class="form-control" v-model="testcase_output_content"
                                       id="testcase_output_content"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <button class="btn btn-primary submitter" data-msg-409="檔案名稱已被使用">
-                        新增測資
+                    <button class="btn btn-primary submitter" :data-msg-409="$t('tests.nameTaken')">
+                        {{ $t("tests.addTestcase") }}
                     </button>
                 </div>
             </form>
         </div>
         <div class="container-fluid">
-            <h4>一般測資</h4>
-            <button class="btn btn-danger submitter" v-my-click="removeAllTestcase">全部刪除</button>
+            <h4>{{ $t("tests.normal") }}</h4>
+            <button class="btn btn-danger submitter" v-my-click="removeAllTestcase">{{ $t("tests.deleteAll") }}</button>
             <table class="table table-hover">
                 <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">輸入檔</th>
-                    <th scope="col">輸出檔</th>
+                    <th scope="col">{{ $t("tests.inputFile") }}</th>
+                    <th scope="col">{{ $t("tests.outputFile") }}</th>
                     <th scope="col">Group</th>
-                    <th scope="col">範測</th>
+                    <th scope="col">{{ $t("tests.sample") }}</th>
                     <th scope="col">pretest</th>
                     <th scope="col"></th>
                 </tr>
@@ -199,20 +199,21 @@
                     </td>
                     <td>
                         <button class="btn btn-danger testcase-deleter"
-                                v-my-click="async ()=>await removeTestcase(testcase.old_idx)">刪除
+                                v-my-click="async ()=>await removeTestcase(testcase.old_idx)">{{ $t("common.delete") }}
                         </button>
                     </td>
                 </tr>
                 </tbody>
             </table>
             <div class="mb-3">
-                <button class="btn btn-primary data-saver" id="save_testcase" v-my-click="saveTestcase">儲存</button>
+                <button class="btn btn-primary data-saver" id="save_testcase" v-my-click="saveTestcase">{{ $t("common.save") }}</button>
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {vDraggable} from 'vue-draggable-plus'
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import {computed, Ref, ref, defineProps, defineModel} from "vue";
@@ -247,11 +248,11 @@ async function createGroup() {
         await api.post("/problem/" + pid + "/manage/group", {
             name: new_group_name.value
         });
-        await show_modal("成功", "建立成功");
+        await show_modal(t("common.success"), t("common.created"));
         new_group_name.value = "";
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -260,10 +261,10 @@ async function removeGroup(name: string) {
         await api.delete("/problem/" + pid + "/manage/group", {
             name: name
         });
-        await show_modal("成功", "刪除成功");
+        await show_modal(t("common.success"), t("common.deleted"));
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -279,10 +280,10 @@ async function saveGroup() {
             }
         }
         await api.put("/problem/" + pid + "/manage/group", obj);
-        await show_modal("成功", "儲存成功");
+        await show_modal(t("common.success"), t("common.saved"));
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -292,7 +293,7 @@ const output_ext = ref(".out");
 async function uploadZip() {
     const files = document.getElementById("testcase_zip_upload") as HTMLInputElement;
     if (!files || !files.files || files.files.length == 0) {
-        await show_modal("失敗", "請選擇zip檔");
+        await show_modal(t("common.failure"), t("tests.chooseZip"));
         return;
     }
     try {
@@ -301,10 +302,10 @@ async function uploadZip() {
             input_ext: input_ext.value,
             output_ext: output_ext.value
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -321,14 +322,14 @@ async function uploadTestcase() {
             input_content: testcase_input_content.value,
             output_content: testcase_output_content.value
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
         testcase_input_name.value = "";
         testcase_output_name.value = "";
         testcase_input_content.value = "";
         testcase_output_content.value = "";
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -337,21 +338,21 @@ async function removeTestcase(idx: number) {
         await api.delete("/problem/" + pid + "/manage/testcase", {
             idx: idx
         });
-        await show_modal("成功", "刪除成功");
+        await show_modal(t("common.success"), t("common.deleted"));
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
 async function removeAllTestcase() {
-    if (!await double_check("刪除全部測資")) return;
+    if (!await double_check(t("tests.deleteAllConfirm"))) return;
     try {
         await api.delete("/problem/" + pid + "/manage/testcases");
-        await show_modal("成功", "刪除成功");
+        await show_modal(t("common.success"), t("common.deleted"));
         testcases.value.splice(0);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -363,10 +364,10 @@ async function saveTestcase() {
         await api.put("/problem/" + pid + "/manage/testcases", {
             modify: JSON.stringify(res)
         });
-        await show_modal("成功", "儲存成功");
+        await show_modal(t("common.success"), t("common.saved"));
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 </script>

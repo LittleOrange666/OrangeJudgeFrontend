@@ -15,17 +15,17 @@
   -->
 
 <template>
-    <div v-if="loading">載入中...</div>
-    <div v-else-if="error" class="alert alert-danger">無法載入題單：{{ error }}</div>
+    <div v-if="loading">{{ $t("common.loading") }}</div>
+    <div v-else-if="error" class="alert alert-danger">{{ $t("problemSets.loadFailed", {error}) }}</div>
     <template v-else>
         <h1>{{ data.name }}</h1>
         <p class="description">{{ data.description }}</p>
-        <p v-if="data.problems.length === 0">這個題單目前沒有公開的題目</p>
+        <p v-if="data.problems.length === 0">{{ $t("problemSets.noProblems") }}</p>
         <table v-else class="table table-hover table-striped">
             <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">名稱</th>
+                <th scope="col">{{ $t("common.name") }}</th>
             </tr>
             </thead>
             <tbody>
@@ -40,15 +40,16 @@
             </tbody>
         </table>
         <div v-if="hasAdminPermission" class="mt-4">
-            <h3>編輯題單</h3>
-            <p class="text-body-secondary">只能加入公開的題目；已不公開的題目仍留在清單中但不會顯示，儲存前需先移除。</p>
-            <ProblemSetForm v-model="form" submit_text="儲存" :on_submit="save"/>
-            <button class="btn btn-outline-danger mt-3" v-my-click="remove">刪除題單</button>
+            <h3>{{ $t("problemSets.edit") }}</h3>
+            <p class="text-body-secondary">{{ $t("problemSets.publicOnly") }}</p>
+            <ProblemSetForm v-model="form" :submit_text="$t('common.save')" :on_submit="save"/>
+            <button class="btn btn-outline-danger mt-3" v-my-click="remove">{{ $t("problemSets.delete") }}</button>
         </div>
     </template>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
 import {api, getParam, useLoader} from "@/utils/tools";
@@ -76,20 +77,20 @@ async function do_load() {
 async function save() {
     try {
         await api.put("/problem_set/" + set_id, form.value);
-        await show_modal("成功", "已儲存題單");
+        await show_modal(t("common.success"), t("problemSets.saved"));
         await do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
 async function remove() {
-    if (!await double_check("確定要刪除這個題單嗎？", "題目本身不會被刪除")) return;
+    if (!await double_check(t("problemSets.deleteConfirm"), t("problemSets.deleteNote"))) return;
     try {
         await api.delete("/problem_set/" + set_id);
         await router.push("/problem_sets");
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

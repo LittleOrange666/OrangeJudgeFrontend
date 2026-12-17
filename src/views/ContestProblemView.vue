@@ -20,14 +20,14 @@
         <p class="text-center">Time Limit:{{ data.time_limit }}ms</p>
         <p class="text-center">Memory Limit:{{ data.memory_limit }}MB</p>
         <p class="text-center" v-if="data.problem_type === 'communication'">
-            互動題<span v-if="data.interact_num > 1">（{{ data.interact_num }} 個程式同時執行，時間限制為所有程式 CPU 時間總和）</span>
+            {{ $t("problem.interactive") }}<span v-if="data.interact_num > 1">{{ $t("problem.interactNum", {n: data.interact_num}) }}</span>
         </p>
         <p class="text-center" v-if="data.problem_type === 'output_only'">Output Only</p>
         <div v-html="statementHtml" id="main_content" v-math></div>
         <div class="container test-case" v-for="(sample,i) in data.samples" :key="i">
             <div class="row">
-                <div class="col"><h3>範例輸入 #{{ i + 1 }}</h3></div>
-                <div class="col"><h3>範例輸出 #{{ i + 1 }}</h3></div>
+                <div class="col"><h3>{{ $t("problem.sampleInput", {n: i + 1}) }}</h3></div>
+                <div class="col"><h3>{{ $t("problem.sampleOutput", {n: i + 1}) }}</h3></div>
             </div>
             <div class="row">
                 <div class="col">
@@ -44,11 +44,11 @@
             <CodeSubmit :pid="data.internal_pid" :cid="cid" :allowed_lang="data.allowed_languages" v-else/>
         </template>
         <div v-else class="alert alert-info">
-            <p>需要登入才能提交程式碼</p>
+            <p>{{ $t("problem.loginToSubmit") }}</p>
         </div>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入題目：{{ error }}</p>
+        <p>{{ $t("problem.loadFailed", {error}) }}</p>
     </div>
     <div v-else class="text-center">
         <p>Loading...</p>
@@ -56,12 +56,13 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, onMounted} from "vue";
 import {getParam, useLoader} from "@/utils/tools";
 import CodeSubmit from "@/components/CodeSubmit.vue";
 import OutputSubmit from "@/components/OutputSubmit.vue";
 import {isLoggedIn} from "@/utils/accounts";
-import {updateTitle} from "@/router";
+import {setTitle} from "@/router";
 import {sanitizeStatement} from "@/utils/sanitize";
 import {ContestProblemDetail} from "@/utils/datatypes";
 
@@ -73,6 +74,7 @@ const statementHtml = computed(() => sanitizeStatement(data.value?.statement_htm
 
 onMounted(async () => {
     await load("/contest/" + cid + "/problem/" + pid);
-    updateTitle("競賽 - " + cid + " - 題目 - " + data.value.name);
+    const name = data.value.name;
+    setTitle(() => t("route.contest") + " - " + cid + " - " + t("route.problem") + " - " + name);
 });
 </script>

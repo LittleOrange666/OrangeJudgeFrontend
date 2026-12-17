@@ -19,7 +19,7 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入頁面：{{ error }}</p>
+        <p>{{ $t("common.loadPageFailed", {error}) }}</p>
     </div>
     <div v-else>
         {{ data.content }}

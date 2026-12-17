@@ -26,17 +26,18 @@
                    required>
         </div>
         <div class="mb-3 col-5 offset-2">
-            <button type="submit" class="btn btn-primary" :disabled="isLoading">登入</button>
+            <button type="submit" class="btn btn-primary" :disabled="isLoading">{{ $t("route.login") }}</button>
             <span>&nbsp;</span>
-            <router-link to="/signup" class="btn btn-secondary">註冊</router-link>
+            <router-link to="/signup" class="btn btn-secondary">{{ $t("route.signup") }}</router-link>
             <span>&nbsp;</span>
-            <router-link to="/forget_password" class="btn btn-secondary">忘記密碼</router-link>
+            <router-link to="/forget_password" class="btn btn-secondary">{{ $t("route.forgetPassword") }}</router-link>
         </div>
         <div v-if="error" class="alert alert-danger col-5 offset-2">{{ error }}</div>
     </form>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, ref} from 'vue';
 import {useAuthStore} from '@/stores/auth';
 import {useRouter} from "vue-router";
@@ -68,10 +69,10 @@ const handleLogin = async () => {
 
     try {
         await authStore.login(username.value, password.value);
-        await show_modal("成功", "登入成功");
+        await show_modal(t("common.success"), t("login.success"));
         await goNext();
     } catch (err) {
-        error.value = err.message || '帳號或密碼錯誤，請重新嘗試。';
+        error.value = err.message || t('login.wrongCredentials');
         console.error('Login Error:', err);
     } finally {
         isLoading.value = false;

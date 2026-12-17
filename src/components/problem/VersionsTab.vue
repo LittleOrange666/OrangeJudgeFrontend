@@ -16,15 +16,15 @@
 
 <template>
     <div>
-        <h3>發布更新</h3>
+        <h3>{{ $t("problemManage.tabs.versions") }}</h3>
         <div class="row g-3">
             <div class="col-auto">
-                <label for="version_name_input" class="visually-hidden">描述</label>
-                <input type="text" class="form-control" id="version_name_input" placeholder="描述" v-model="name">
+                <label for="version_name_input" class="visually-hidden">{{ $t("versions.description") }}</label>
+                <input type="text" class="form-control" id="version_name_input" :placeholder="$t('versions.description')" v-model="name">
             </div>
             <div class="col-auto">
                 <button class="btn btn-primary mb-3" id="create_version" v-my-click="createVersion">
-                    發布更新
+                    {{ $t("versions.publish") }}
                 </button>
             </div>
         </div>
@@ -32,8 +32,8 @@
             <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">描述</th>
-                <th scope="col">時間</th>
+                <th scope="col">{{ $t("versions.description") }}</th>
+                <th scope="col">{{ $t("status.time") }}</th>
             </tr>
             </thead>
             <tbody>
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {defineProps, ref} from "vue";
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import {useDateFormat} from "@vueuse/shared";
@@ -71,10 +72,10 @@ async function createVersion() {
         await api.post("/problem/" + pid + "/manage/version", {
             description: name.value
         });
-        await show_modal("成功", "建立成功");
+        await show_modal(t("common.success"), t("common.created"));
         router.go(0);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 </script>

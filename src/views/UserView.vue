@@ -19,13 +19,13 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入使用者：{{ error }}</p>
+        <p>{{ $t("user.loadFailed", {error}) }}</p>
     </div>
     <div v-else-if="data">
         <h1>{{ data.display_name }}</h1>
         <p class="text-muted">{{ data.username }}</p>
         <router-link class="btn btn-secondary" :to="`/status?user=${encodeURIComponent(data.username)}`">
-            提交紀錄
+            {{ $t("user.submissions") }}
         </router-link>
     </div>
 </template>

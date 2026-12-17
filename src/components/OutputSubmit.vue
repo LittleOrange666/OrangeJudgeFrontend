@@ -18,14 +18,14 @@
     <form v-my-submit="handleSubmit">
         <div class="mb-3">
             <p>
-                這是一題 Output Only 題目，共有 {{ testcaseCount }} 筆測資。
-                <a :href="inputsLink" download>下載所有輸入檔 (input_1.txt ~ input_{{ testcaseCount }}.txt)</a>
+                {{ $t("submit.outputOnlyIntro", {count: testcaseCount}) }}
+                <a :href="inputsLink" download>{{ $t("submit.downloadInputs", {count: testcaseCount}) }}</a>
             </p>
             <p class="text-muted">
-                請上傳 output_&lt;k&gt;.txt 檔案（可多選），或是包含這些檔案的 zip 壓縮檔。
-                未上傳的測資會沿用上一次提交的輸出。
+                {{ $t("submit.uploadHint") }}
+                {{ $t("submit.keepPrevious") }}
             </p>
-            <label for="outputFiles" class="form-label">輸出檔</label>
+            <label for="outputFiles" class="form-label">{{ $t("submit.outputFiles") }}</label>
             <input class="form-control" type="file" id="outputFiles" multiple accept=".txt,.zip"
                    v-on:change="loadFiles"/>
         </div>
@@ -33,7 +33,7 @@
             <li v-for="file in files" :key="file.name">{{ file.name }} ({{ file.size }} bytes)</li>
         </ul>
         <div class="mb-3">
-            <button class="btn btn-primary mb-3" :disabled="!files.length">提交</button>
+            <button class="btn btn-primary mb-3" :disabled="!files.length">{{ $t("common.submit") }}</button>
         </div>
         <div v-if="error" class="alert alert-danger col-5 offset-2">{{ error }}</div>
     </form>
@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import {computed, defineProps, ref} from 'vue';
 import {api} from "@/utils/tools";
+import {t} from "@/i18n";
 import {useRouter} from "vue-router";
 
 interface Props {
@@ -77,7 +78,7 @@ const handleSubmit = async () => {
         const idx = data["submission_id"];
         await router.push("/submission/" + idx);
     } catch (err) {
-        error.value = err.message || '發生未知錯誤';
+        error.value = err.message || t('common.unknownError');
     }
 };
 </script>

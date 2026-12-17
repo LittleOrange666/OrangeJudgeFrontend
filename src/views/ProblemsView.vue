@@ -15,12 +15,12 @@
   -->
 
 <template>
-    <h1>公開題目</h1>
+    <h1>{{ $t("route.problems") }}</h1>
     <table class="table table-hover table-striped" v-if="ok">
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">名稱</th>
+            <th scope="col">{{ $t("common.name") }}</th>
         </tr>
         </thead>
         <tbody>

@@ -19,59 +19,59 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入頁面：{{ error }}</p>
+        <p>{{ $t("common.loadPageFailed", {error}) }}</p>
     </div>
     <div v-else-if="data.background_action" class="alert alert-danger">
-        <p>正在處裡背景操作 {{ (data as ProblemManageLoading).background_action.action_name }}...</p>
+        <p>{{ $t("problemManage.backgroundRunning", {name: (data as ProblemManageLoading).background_action.action_name}) }}</p>
         <div class="alert alert-info">{{ (data as ProblemManageLoading).background_action.log }}</div>
     </div>
     <div v-else>
         <ul class="nav nav-tabs">
             <li class="nav-item" role="presentation">
                 <a class="nav-link active" id="general_info_tab" data-bs-toggle="tab" data-bs-target="#general_info"
-                   type="button" role="tab" aria-controls="general_info" aria-selected="true">基本訊息</a>
+                   type="button" role="tab" aria-controls="general_info" aria-selected="true">{{ $t("problemManage.tabs.general") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="languages_tab" data-bs-toggle="tab" data-bs-target="#languages" type="button"
                    role="tab"
-                   aria-controls="languages" aria-selected="false">語言</a>
+                   aria-controls="languages" aria-selected="false">{{ $t("problemManage.tabs.languages") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="statement_tab" data-bs-toggle="tab" data-bs-target="#statement" type="button"
                    role="tab"
-                   aria-controls="statement" aria-selected="false">題敘</a>
+                   aria-controls="statement" aria-selected="false">{{ $t("problemManage.tabs.statement") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="statement_preview_tab" data-bs-toggle="tab" data-bs-target="#statement_preview"
                    type="button" role="tab"
-                   aria-controls="statement_preview" aria-selected="false">題敘預覽</a>
+                   aria-controls="statement_preview" aria-selected="false">{{ $t("problemManage.tabs.statementPreview") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="files_tab" data-bs-toggle="tab" data-bs-target="#files" type="button" role="tab"
-                   aria-controls="files" aria-selected="false">檔案</a>
+                   aria-controls="files" aria-selected="false">{{ $t("problemManage.tabs.files") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="judge_tab" data-bs-toggle="tab" data-bs-target="#judge" type="button" role="tab"
-                   aria-controls="judge" aria-selected="false">裁判</a>
+                   aria-controls="judge" aria-selected="false">{{ $t("problemManage.tabs.judge") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="tests_tab" data-bs-toggle="tab" data-bs-target="#tests" type="button" role="tab"
-                   aria-controls="tests" aria-selected="false">測資</a>
+                   aria-controls="tests" aria-selected="false">{{ $t("problemManage.tabs.tests") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="versions_tab" data-bs-toggle="tab" data-bs-target="#versions" type="button"
                    role="tab"
-                   aria-controls="versions" aria-selected="false">發布更新</a>
+                   aria-controls="versions" aria-selected="false">{{ $t("problemManage.tabs.versions") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="import_tab" data-bs-toggle="tab" data-bs-target="#import" type="button"
                    role="tab"
-                   aria-controls="import" aria-selected="false">匯出與匯入</a>
+                   aria-controls="import" aria-selected="false">{{ $t("problemManage.tabs.import") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="actions_tab" data-bs-toggle="tab" data-bs-target="#actions" type="button"
                    role="tab"
-                   aria-controls="actions" aria-selected="false">背景操作紀錄</a>
+                   aria-controls="actions" aria-selected="false">{{ $t("problemManage.tabs.actions") }}</a>
             </li>
         </ul>
         <div class="tab-content">

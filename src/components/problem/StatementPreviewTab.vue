@@ -16,12 +16,12 @@
 
 <template>
     <div>
-        <h3>題敘預覽</h3>
+        <h3>{{ $t("problemManage.tabs.statementPreview") }}</h3>
         <div v-if="loading" class="text-center">
             <p>Loading...</p>
         </div>
         <div v-else-if="error" class="alert alert-danger">
-            <p>無法載入頁面：{{ error }}</p>
+            <p>{{ $t("common.loadPageFailed", {error}) }}</p>
         </div>
         <div v-else v-html="statementHtml" v-math></div>
     </div>

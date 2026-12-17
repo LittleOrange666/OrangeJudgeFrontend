@@ -16,24 +16,24 @@
 
 <template>
     <div>
-        <h3>檔案</h3>
+        <h3>{{ $t("problemManage.tabs.files") }}</h3>
         <div class="container-fluid">
-            <h4>公開檔案</h4>
+            <h4>{{ $t("files.public") }}</h4>
             <form v-my-submit="uploadPublicFile">
                 <div class="mb-3">
                     <input type="file" class="form-control" accept="application/pdf,image/*" name="files" multiple
                            required id="public_file_upload">
                 </div>
                 <div class="mb-3">
-                    <button class="btn btn-primary">上傳檔案</button>
+                    <button class="btn btn-primary">{{ $t("files.upload") }}</button>
                 </div>
             </form>
             <table class="table table-hover">
                 <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">檔名</th>
-                    <th scope="col">刪除</th>
+                    <th scope="col">{{ $t("files.filename") }}</th>
+                    <th scope="col">{{ $t("common.delete") }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -45,7 +45,7 @@
                     </td>
                     <td>
                         <button type="button" class="btn btn-danger"
-                                v-my-click="async ()=>await removePublicFile(file)">刪除
+                                v-my-click="async ()=>await removePublicFile(file)">{{ $t("common.delete") }}
                         </button>
                     </td>
                 </tr>
@@ -53,14 +53,14 @@
             </table>
         </div>
         <div class="container-fluid">
-            <h4>程式檔案</h4>
+            <h4>{{ $t("files.program") }}</h4>
             <div class="card card-body">
                 <form v-my-submit="uploadPrivateFile">
                     <div class="mb-3">
                         <input type="file" class="form-control" name="files" multiple required id="private_file_upload">
                     </div>
                     <div class="mb-3">
-                        <button class="btn btn-primary">上傳檔案</button>
+                        <button class="btn btn-primary">{{ $t("files.upload") }}</button>
                     </div>
                 </form>
             </div>
@@ -69,12 +69,12 @@
                 <form v-my-submit="createPrivateFile">
                     <div class="row g-3">
                         <div class="col-auto">
-                            <label for="create_file_input" class="visually-hidden">檔名</label>
-                            <input type="text" class="form-control" id="create_file_input" placeholder="檔名"
+                            <label for="create_file_input" class="visually-hidden">{{ $t("files.filename") }}</label>
+                            <input type="text" class="form-control" id="create_file_input" :placeholder="$t('files.filename')"
                                    name="filename" v-model="create_filename" required>
                         </div>
                         <div class="col-auto">
-                            <label for="create_file_type" class="visually-hidden">語言</label>
+                            <label for="create_file_type" class="visually-hidden">{{ $t("status.language") }}</label>
                             <select class="form-select" id="create_file_type" v-model="create_type">
                                 <option :value="lang.name" :key="lang.name" v-text="lang.name"
                                         v-for="lang in lang_info"></option>
@@ -82,7 +82,7 @@
                         </div>
                         <div class="col-auto">
                             <button class="btn btn-primary mb-3">
-                                建立檔案
+                                {{ $t("files.create") }}
                             </button>
                         </div>
                     </div>
@@ -92,10 +92,10 @@
                 <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">檔名</th>
-                    <th scope="col">類型</th>
-                    <th scope="col">編輯</th>
-                    <th scope="col">刪除</th>
+                    <th scope="col">{{ $t("files.filename") }}</th>
+                    <th scope="col">{{ $t("files.type") }}</th>
+                    <th scope="col">{{ $t("files.edit") }}</th>
+                    <th scope="col">{{ $t("common.delete") }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -111,12 +111,12 @@
                             <button type="button" class="btn btn-primary" data-bs-toggle="collapse"
                                     :data-bs-target="`#collapse_file_edit_${ i }`" aria-expanded="false"
                                     :aria-controls="`collapse_file_edit_${ i }`"
-                                    v-my-click="async()=>await loadFile(i)">編輯
+                                    v-my-click="async()=>await loadFile(i)">{{ $t("files.edit") }}
                             </button>
                         </td>
                         <td>
                             <button type="button" class="btn btn-danger"
-                                    v-my-click="async()=>await removePrivateFile(file.name)">刪除
+                                    v-my-click="async()=>await removePrivateFile(file.name)">{{ $t("common.delete") }}
                             </button>
                         </td>
                     </tr>
@@ -131,10 +131,10 @@
                                 <CodeEditor v-model="editors[file.name].content" :lang="editors[file.name].type"
                                             :filename="file.name" height="500px"/>
                                 <button class="btn btn-primary mt-2" v-my-click="async()=>await saveFile(file.name)">
-                                    儲存
+                                    {{ $t("common.save") }}
                                 </button>
                             </div>
-                            <div v-else class="text-muted">載入中…</div>
+                            <div v-else class="text-muted">{{ $t("common.loading") }}</div>
                         </td>
                     </tr>
                 </template>
@@ -145,6 +145,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {defineModel, defineProps, reactive, ref, watch} from "vue";
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import CodeEditor from "@/components/CodeEditor.vue";
@@ -171,10 +172,10 @@ async function removePublicFile(fn: string) {
         await api.delete("/problem/" + pid + "/manage/file/public", {
             filename: fn
         });
-        await show_modal("成功", "成功刪除");
+        await show_modal(t("common.success"), t("common.deleted"));
         data.value.public_files.splice(data.value.public_files.indexOf(fn), 1);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -184,10 +185,10 @@ async function uploadPublicFile() {
         await api.post("/problem/" + pid + "/manage/file/public", {
             files: files.files[0],
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
         data.value.public_files.push(files.files[0].name);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -197,11 +198,11 @@ async function uploadPrivateFile() {
         await api.post("/problem/" + pid + "/manage/file/private", {
             files: Array.from(files.files),
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
         files.value = "";
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -219,11 +220,11 @@ async function createPrivateFile() {
             filename: create_filename.value,
             type: create_type.value
         });
-        await show_modal("成功", "建立成功");
+        await show_modal(t("common.success"), t("common.created"));
         create_filename.value = "";
         await props.do_load();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -232,7 +233,7 @@ async function removePrivateFile(fn: string) {
         await api.delete("/problem/" + pid + "/manage/file/private", {
             filename: fn
         });
-        await show_modal("成功", "成功刪除");
+        await show_modal(t("common.success"), t("common.deleted"));
         let i = 0;
         while (i < data.value.data.files.length && data.value.data.files[i].name != fn) {
             i += 1;
@@ -240,7 +241,7 @@ async function removePrivateFile(fn: string) {
         data.value.data.files.splice(i, 1);
         delete editors[fn];
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -264,7 +265,7 @@ async function loadFile(i: number) {
         });
         editors[file.name] = {content: res.data, type: file.type};
     } catch (err) {
-        await show_modal("讀取檔案失敗", err.message);
+        await show_modal(t("files.readFailed"), err.message);
     } finally {
         file.loaded = false;
     }
@@ -281,9 +282,9 @@ async function saveFile(fn: string) {
         });
         const file = data.value.data.files.find(o => o.name === fn);
         if (file) file.type = editor.type;
-        await show_modal("成功", "成功儲存");
+        await show_modal(t("common.success"), t("common.saved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 </script>

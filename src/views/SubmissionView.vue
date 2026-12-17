@@ -19,13 +19,13 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入資料：{{ error }}</p>
+        <p>{{ $t("common.loadDataFailed", {error}) }}</p>
     </div>
     <!-- Only render child components if data is not null -->
     <div v-else-if="data">
         <div v-if="data.je" class="alert alert-danger">
-            評測系統發生錯誤（Judge Error），這不是你的程式的問題，請聯絡管理員重新評測。
-            <router-link v-if="data.log_uid" :to="'/log/' + data.log_uid">查看錯誤紀錄</router-link>
+            {{ $t("submission.judgeError") }}
+            <router-link v-if="data.log_uid" :to="'/log/' + data.log_uid">{{ $t("submission.viewLog") }}</router-link>
         </div>
         <!-- remounted on each refresh: v-highlight renders its text only when mounted -->
         <TestResult v-if="data.pid === 'test'" :key="refresh_count" :result="data"/>
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, onUnmounted, ref} from "vue";
 import {fetchEventSource} from "@microsoft/fetch-event-source"
 import {api, getParam, useLoader} from "@/utils/tools";
@@ -91,7 +92,7 @@ async function wait_for_result() {
                 }
             });
         } catch (err) {
-            if (err instanceof StreamRefused) {  // e.g. 429: too many open streams; the 刷新 button still works
+            if (err instanceof StreamRefused) {  // e.g. 429: too many open streams; the refresh button still works
                 console.warn("submission stream refused:", err.message);
                 return;
             }
@@ -109,9 +110,10 @@ async function wait_for_result() {
 onMounted(async () => {
     await do_load();
     if (data.value && data.value.cid) {
-        addNavLink("競賽頁面(" + data.value.contest + ")", "/contest/" + data.value.cid);
+        const contest = data.value.contest;
+        addNavLink(() => t("submission.contestPage", {name: contest}), "/contest/" + data.value.cid);
     }
-    addNavBtn("刷新", do_load);
+    addNavBtn(() => t("common.refresh"), do_load);
     if (data.value && !data.value.completed) await wait_for_result();
 });
 

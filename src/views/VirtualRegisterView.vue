@@ -19,20 +19,21 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入競賽：{{ error }}</p>
+        <p>{{ $t("virtualRegister.loadFailed", {error}) }}</p>
     </div>
     <form v-else-if="data" v-my-submit="handleRegister">
-        <h2>報名模擬競賽 - {{ data.name }}</h2>
+        <h2>{{ $t("virtualRegister.title", {name: data.name}) }}</h2>
         <div class="mb-3">
-            <label for="start_time" class="form-label">開始時間</label>
+            <label for="start_time" class="form-label">{{ $t("virtualRegister.startTime") }}</label>
             <input type="datetime-local" class="form-control" id="start_time" v-model="start_time" step="60"
                    required>
         </div>
-        <button class="btn btn-primary">確定</button>
+        <button class="btn btn-primary">{{ $t("common.confirm") }}</button>
     </form>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
 import {api, getParam, useLoader} from "@/utils/tools";
@@ -56,10 +57,10 @@ const handleRegister = async () => {
         await api.post("/contest/" + cid + "/virtual", {
             start_time: Math.floor(+new Date(start_time.value) / 1000)
         });
-        await show_modal("成功", "成功註冊模擬競賽");
+        await show_modal(t("common.success"), t("virtualRegister.success"));
         await router.push("/contest/" + cid);
     } catch (err) {
-        await show_modal("註冊失敗", err.message);
+        await show_modal(t("virtualRegister.failed"), err.message);
     }
 };
 

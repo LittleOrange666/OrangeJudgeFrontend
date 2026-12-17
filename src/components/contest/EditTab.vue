@@ -20,45 +20,45 @@
             <p>Loading...</p>
         </div>
         <div v-else-if="error" class="alert alert-danger">
-            <p>無法載入頁面：{{ error }}</p>
+            <p>{{ $t("common.loadPageFailed", {error}) }}</p>
         </div>
         <form v-my-submit="handleSave" v-else>
             <div class="mb-3">
-                <label for="contest_title" class="form-label">比賽名稱</label>
+                <label for="contest_title" class="form-label">{{ $t("contestEdit.name") }}</label>
                 <input type="text" class="form-control" id="contest_title"
-                       placeholder="比賽名稱"
+                       :placeholder="$t('contestEdit.name')"
                        v-model="name" required pattern=".{1,120}">
             </div>
-            <h4>比賽時間</h4>
+            <h4>{{ $t("contestEdit.time") }}</h4>
             <div class="mb-3">
-                <label for="start_time" class="form-label">開始時間</label>
+                <label for="start_time" class="form-label">{{ $t("contests.startTime") }}</label>
                 <input type="datetime-local" class="form-control" id="start_time" v-model="start_time" step="60"
                        required>
             </div>
             <div class="mb-3">
-                <label for="elapsed_time" class="form-label">持續時間(分鐘)</label>
+                <label for="elapsed_time" class="form-label">{{ $t("contestEdit.durationMinutes") }}</label>
                 <input type="number" class="form-control" id="elapsed_time" v-model="elapsed_time"
-                       placeholder="持續時間" required>
+                       :placeholder="$t('contests.duration')" required>
             </div>
             <div class="radio-selector">
-                <h4>比賽可見</h4>
+                <h4>{{ $t("contestEdit.visible") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="show_contest" id="show_contest1"
                            value="yes">
                     <label class="form-check-label" for="show_contest1">
-                        是
+                        {{ $t("common.yes") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="show_contest" id="show_contest2"
                            value="no">
                     <label class="form-check-label" for="show_contest2">
-                        否
+                        {{ $t("common.no") }}
                     </label>
                 </div>
             </div>
             <div class="radio-selector">
-                <h4>計分規則</h4>
+                <h4>{{ $t("contestEdit.rule") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="rule_type" id="rule_type1" value="icpc">
                     <label class="form-check-label" for="rule_type1">
@@ -73,108 +73,109 @@
                 </div>
             </div>
             <div class="mb-3">
-                <label for="penalty" class="form-label">罰時(分鐘)</label>
-                <input type="number" class="form-control" id="penalty" v-model="penalty" placeholder="罰時" required>
+                <label for="penalty" class="form-label">{{ $t("contestEdit.penaltyMinutes") }}</label>
+                <input type="number" class="form-control" id="penalty" v-model="penalty" :placeholder="$t('contestEdit.penalty')" required>
             </div>
             <div class="radio-selector">
-                <h4>後測</h4>
+                <h4>{{ $t("contestEdit.pretest") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="pretest_type" id="pretest_type1"
                            value="no">
                     <label class="form-check-label" for="pretest_type1">
-                        無後測
+                        {{ $t("contestEdit.pretestNo") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="pretest_type" id="pretest_type2"
                            value="all">
                     <label class="form-check-label" for="pretest_type2">
-                        對所有提交計分
+                        {{ $t("contestEdit.pretestAll") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="pretest_type" id="pretest_type3"
                            value="last">
                     <label class="form-check-label" for="pretest_type3">
-                        對最後提交計分
+                        {{ $t("contestEdit.pretestLast") }}
                     </label>
                 </div>
             </div>
             <div class="radio-selector">
-                <h4>自行報名</h4>
+                <h4>{{ $t("contestEdit.selfRegister") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="register_type" id="register_type1"
                            value="yes">
                     <label class="form-check-label" for="register_type1">
-                        是
+                        {{ $t("common.yes") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="register_type" id="register_type2"
                            value="no">
                     <label class="form-check-label" for="register_type2">
-                        否
+                        {{ $t("common.no") }}
                     </label>
                 </div>
             </div>
             <div class="radio-selector">
-                <h4>賽後練習</h4>
+                <h4>{{ $t("contestEdit.practice") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="practice_type" id="practice_type1"
                            value="no">
                     <label class="form-check-label" for="practice_type1">
-                        不開放
+                        {{ $t("contestEdit.practiceNo") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="practice_type" id="practice_type2"
                            value="private">
                     <label class="form-check-label" for="practice_type2">
-                        僅參賽者
+                        {{ $t("contestEdit.practicePrivate") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="practice_type" id="practice_type3"
                            value="public">
                     <label class="form-check-label" for="practice_type3">
-                        公開
+                        {{ $t("contestEdit.practicePublic") }}
                     </label>
                 </div>
             </div>
             <div class="radio-selector">
-                <h4>記分板可見</h4>
+                <h4>{{ $t("contestEdit.showStanding") }}</h4>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="show_standing" id="show_standing1"
                            value="yes">
                     <label class="form-check-label" for="show_standing1">
-                        是
+                        {{ $t("common.yes") }}
                     </label>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" v-model="show_standing" id="show_standing2"
                            value="no">
                     <label class="form-check-label" for="show_standing2">
-                        否
+                        {{ $t("common.no") }}
                     </label>
                 </div>
             </div>
             <div class="mb-3">
-                <label for="freeze_time" class="form-label">封版時間(分鐘)</label>
+                <label for="freeze_time" class="form-label">{{ $t("contestEdit.freezeMinutes") }}</label>
                 <input type="number" class="form-control" id="freeze_time" v-model="freeze_time"
-                       placeholder="封版時間" required>
+                       :placeholder="$t('contestEdit.freeze')" required>
             </div>
             <div class="mb-3">
-                <label for="unfreeze_time" class="form-label">解封時間(分鐘)</label>
+                <label for="unfreeze_time" class="form-label">{{ $t("contestEdit.unfreezeMinutes") }}</label>
                 <input type="number" class="form-control" id="unfreeze_time" v-model="unfreeze_time"
-                       placeholder="解封時間" required>
+                       :placeholder="$t('contestEdit.unfreeze')" required>
             </div>
             <div class="row">
-                <button class="btn btn-primary">儲存設定</button>
+                <button class="btn btn-primary">{{ $t("common.saveSettings") }}</button>
             </div>
         </form>
     </div>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {defineProps, onMounted, ref} from 'vue';
 import {ContestDetail, ContestSettings, PracticeType, PretestType, RuleType, yesNo, YesNo} from "@/utils/datatypes";
 import {api, date_to_str, getParam, useLoader} from "@/utils/tools";
@@ -241,10 +242,10 @@ const handleSave = async () => {
             register_type: register_type.value,
             show_contest: show_contest.value,
         });
-        await show_modal("成功", "成功儲存設定");
+        await show_modal(t("common.success"), t("common.settingsSaved"));
         await props.do_load();
     } catch (error) {
-        await show_modal("儲存設定失敗", error.message);
+        await show_modal(t("common.saveSettingsFailed"), error.message);
     }
 };
 onMounted(async () => {

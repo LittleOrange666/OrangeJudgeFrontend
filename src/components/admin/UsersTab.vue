@@ -21,36 +21,36 @@
                 <input type="text" class="form-control" placeholder="username" v-model="username">
             </div>
             <div class="col-auto">
-                <button class="btn btn-primary" v-my-click="refresh" :disabled="loading">刷新/篩選</button>
+                <button class="btn btn-primary" v-my-click="refresh" :disabled="loading">{{ $t("status.refreshFilter") }}</button>
             </div>
         </div>
         <div class="card mb-3" v-if="editing">
             <div class="card-body">
-                <h5 class="card-title">用戶管理：{{ editing.username }}</h5>
+                <h5 class="card-title">{{ $t("users.manageUser", {name: editing.username}) }}</h5>
                 <form v-my-submit="handleSave">
                     <div class="mb-2">
-                        <label class="form-label" for="edit_display_name">顯示名稱</label>
+                        <label class="form-label" for="edit_display_name">{{ $t("settings.displayName") }}</label>
                         <input type="text" class="form-control" id="edit_display_name" v-model="edit_display_name"
                                maxlength="120" required>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label" for="edit_password">重設密碼（留空則不修改）</label>
+                        <label class="form-label" for="edit_password">{{ $t("users.resetPassword") }}</label>
                         <input type="password" class="form-control" id="edit_password" v-model="edit_password"
                                minlength="6" autocomplete="new-password">
                     </div>
                     <div class="mb-2">
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="checkbox" id="edit_perm_admin" v-model="edit_admin">
-                            <label class="form-check-label" for="edit_perm_admin">管理者 (admin)</label>
+                            <label class="form-check-label" for="edit_perm_admin">{{ $t("users.permAdmin") }}</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="checkbox" id="edit_perm_make_problems"
                                    v-model="edit_make_problems">
-                            <label class="form-check-label" for="edit_perm_make_problems">出題者 (make_problems)</label>
+                            <label class="form-check-label" for="edit_perm_make_problems">{{ $t("users.permMakeProblems") }}</label>
                         </div>
                     </div>
-                    <button class="btn btn-primary me-2">儲存</button>
-                    <button type="button" class="btn btn-secondary" @click="editing = null">取消</button>
+                    <button class="btn btn-primary me-2">{{ $t("common.save") }}</button>
+                    <button type="button" class="btn btn-secondary" @click="editing = null">{{ $t("common.cancel") }}</button>
                 </form>
             </div>
         </div>
@@ -60,10 +60,10 @@
         <tr>
             <th scope="col">#</th>
             <th scope="col">ID</th>
-            <th scope="col">顯示名稱</th>
+            <th scope="col">{{ $t("settings.displayName") }}</th>
             <th scope="col">Email</th>
-            <th scope="col">權限</th>
-            <th scope="col">操作</th>
+            <th scope="col">{{ $t("users.permissions") }}</th>
+            <th scope="col">{{ $t("contests.actions") }}</th>
         </tr>
         </thead>
         <tbody>
@@ -74,7 +74,7 @@
             <td>{{ user.email }}</td>
             <td>{{ user.permissions.join(", ") }}</td>
             <td>
-                <button type="button" class="btn btn-primary btn-sm" @click="startEdit(user)">用戶管理</button>
+                <button type="button" class="btn btn-primary btn-sm" @click="startEdit(user)">{{ $t("users.manage") }}</button>
             </td>
         </tr>
         </tbody>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 
 import {onMounted, ref} from "vue";
 import {usePage} from "@/utils/page";
@@ -127,10 +128,10 @@ async function handleSave() {
             permissions: perms.join(";")
         });
         editing.value = null;
-        await show_modal("成功", "已更新使用者資料");
+        await show_modal(t("common.success"), t("users.updated"));
         await refresh();
     } catch (err) {
-        await show_modal("失敗", (err as Error).message);
+        await show_modal(t("common.failure"), (err as Error).message);
     }
 }
 

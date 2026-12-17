@@ -18,29 +18,29 @@
     <div>
         <div class="row">
             <div class="col-auto">
-                <select class="form-select" aria-label="題目編號" v-model="pid">
-                    <option value="" selected>所有</option>
+                <select class="form-select" :aria-label="$t('status.pid')" v-model="pid">
+                    <option value="" selected>{{ $t("common.all") }}</option>
                     <option value="{{ k.pid }}" v-for="k in data.problems" :key="k.pid">{{ k.pid }}</option>
                 </select>
             </div>
             <div class="col-auto">
-                <input type="text" class="form-control" placeholder="使用者id" v-model="user">
+                <input type="text" class="form-control" :placeholder="$t('status.userId')" v-model="user">
             </div>
             <div class="col-auto">
                 <select class="form-select" v-model="lang">
-                    <option value="">(語言)</option>
+                    <option value="">({{ $t("status.language") }})</option>
                     <option :value="lang.name" :key="lang.name" v-text="lang.name" v-for="lang in lang_info"></option>
                 </select>
             </div>
             <div class="col-auto">
                 <select class="form-select" v-model="result">
-                    <option value="">(結果)</option>
+                    <option value="">({{ $t("status.result") }})</option>
                     <option :value="result[0]" :key="result[0]" v-text="result[1]"
-                            v-for="result in can_filter_results"></option>
+                            v-for="result in can_filter_results()"></option>
                 </select>
             </div>
             <div class="col-auto">
-                <button class="btn btn-primary" v-my-click="refresh" :disabled="loading">刷新/篩選</button>
+                <button class="btn btn-primary" v-my-click="refresh" :disabled="loading">{{ $t("status.refreshFilter") }}</button>
             </div>
             <div class="col-auto" v-if="isLoggedIn">
                 <button class="btn btn-primary" v-my-click="to_mine" :disabled="loading">Mine</button>
@@ -52,12 +52,12 @@
         <table class="table table-hover table-striped" v-if="ok">
             <thead>
             <tr>
-                <th scope="col">解題編號</th>
-                <th scope="col">時間</th>
-                <th scope="col">提交者</th>
-                <th scope="col">題目</th>
-                <th scope="col">語言</th>
-                <th scope="col">結果</th>
+                <th scope="col">{{ $t("status.submissionId") }}</th>
+                <th scope="col">{{ $t("status.time") }}</th>
+                <th scope="col">{{ $t("status.submitter") }}</th>
+                <th scope="col">{{ $t("status.problem") }}</th>
+                <th scope="col">{{ $t("status.language") }}</th>
+                <th scope="col">{{ $t("status.result") }}</th>
             </tr>
             </thead>
             <tbody>
@@ -85,6 +85,7 @@
     </div>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, onMounted, ref} from 'vue';
 import {ContestDetail, SubmissionSummary} from "@/utils/datatypes";
 import {can_filter_results} from "@/utils/constants";
@@ -134,10 +135,10 @@ const rejudge = async () => {
             cid: cid
         });
     } catch (err) {
-        await show_modal("錯誤", err);
+        await show_modal(t("common.error"), err);
         return;
     }
-    await show_modal("成功", "成功重新評測");
+    await show_modal(t("common.success"), t("status.rejudged"));
     await refresh();
 };
 

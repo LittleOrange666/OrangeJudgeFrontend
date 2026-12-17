@@ -16,9 +16,9 @@
 
 <template>
     <div>
-        <h3>匯入與匯出</h3>
+        <h3>{{ $t("importTab.title") }}</h3>
         <div class="card card-body">
-            <h3>匯入Polygon題目</h3>
+            <h3>{{ $t("importTab.polygon") }}</h3>
             <form v-my-submit="importPolygon">
                 <div class="mb-3">
                     <input type="file" class="form-control" accept=".zip" name="zip_file" id="file_input_polygon"
@@ -26,7 +26,7 @@
                 </div>
                 <div class="mb-3">
                     <button class="btn btn-primary submitter">
-                        上傳zip檔
+                        {{ $t("importTab.uploadZip") }}
                     </button>
                 </div>
             </form>
@@ -35,11 +35,11 @@
             <form v-my-submit="exportStandard">
                 <div class="mb-3">
                     <button class="btn btn-primary submitter">
-                        匯出題目
+                        {{ $t("importTab.export") }}
                     </button>
                 </div>
             </form>
-            <h3>匯入題目</h3>
+            <h3>{{ $t("importTab.import") }}</h3>
             <form v-my-submit="importStandard">
                 <div class="mb-3">
                     <input type="file" class="form-control" accept=".zip" name="zip_file" id="file_input_standard"
@@ -47,7 +47,7 @@
                 </div>
                 <div class="mb-3">
                     <button class="btn btn-primary submitter">
-                        上傳zip檔
+                        {{ $t("importTab.uploadZip") }}
                     </button>
                 </div>
             </form>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {defineProps} from "vue";
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import {api, getParam} from "@/utils/tools";
@@ -75,9 +76,9 @@ async function importPolygon() {
         await api.post("/problem/" + pid + "/manage/import/polygon", {
             zip_file: files.files[0]
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -87,9 +88,9 @@ async function importStandard() {
         await api.post("/problem/" + pid + "/manage/import/standard", {
             zip_file: files.files[0]
         });
-        await show_modal("成功", "上傳成功");
+        await show_modal(t("common.success"), t("common.uploaded"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

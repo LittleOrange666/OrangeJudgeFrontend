@@ -26,34 +26,34 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent" style="justify-content: space-between;">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-flex" id="navbarFirstBlock">
                     <li class="nav-item">
-                        <router-link to="/" class="nav-link active">首頁</router-link>
+                        <router-link to="/" class="nav-link active">{{ $t("nav.home") }}</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/problems" class="nav-link active">公開題目</router-link>
+                        <router-link to="/problems" class="nav-link active">{{ $t("nav.problems") }}</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/problem_sets" class="nav-link active">題單</router-link>
+                        <router-link to="/problem_sets" class="nav-link active">{{ $t("nav.problemSets") }}</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/contests" class="nav-link active">競賽列表</router-link>
+                        <router-link to="/contests" class="nav-link active">{{ $t("nav.contests") }}</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/test" class="nav-link active">測試</router-link>
+                        <router-link to="/test" class="nav-link active">{{ $t("nav.test") }}</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/status" class="nav-link active">解題動態</router-link>
+                        <router-link to="/status" class="nav-link active">{{ $t("nav.status") }}</router-link>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
                            data-bs-toggle="dropdown"
                            aria-expanded="false">
-                            關於
+                            {{ $t("nav.about") }}
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li>
-                                <router-link to="/about" class="dropdown-item">評測系統</router-link>
+                                <router-link to="/about" class="dropdown-item">{{ $t("nav.aboutJudge") }}</router-link>
                             </li>
-                            <li><a class="dropdown-item" href="https://github.com/LittleOrange666/OrangeJudge/wiki">教程</a>
+                            <li><a class="dropdown-item" href="https://github.com/LittleOrange666/OrangeJudge/wiki">{{ $t("nav.tutorial") }}</a>
                             </li>
                             <li><a class="dropdown-item" href="/api/api-docs">API</a></li>
                         </ul>
@@ -61,42 +61,45 @@
                 </ul>
                 <ul class="navbar-nav navbar-text">
                     <li class="nav-item" v-if="!isLoggedIn">
-                        <router-link to="/login" class="nav-link active">登入</router-link>
+                        <router-link to="/preferences" class="nav-link active">{{ $t("nav.preferences") }}</router-link>
+                    </li>
+                    <li class="nav-item" v-if="!isLoggedIn">
+                        <router-link to="/login" class="nav-link active">{{ $t("nav.login") }}</router-link>
                     </li>
                     <li class="nav-item dropdown" v-if="isLoggedIn">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                            aria-expanded="false">{{ authStore.display_name }}</a>
                         <ul class="dropdown-menu">
                             <li>
-                                <router-link class="dropdown-item" :to="`/user/${authStore.username}`">個人頁面
+                                <router-link class="dropdown-item" :to="`/user/${authStore.username}`">{{ $t("nav.profile") }}
                                 </router-link>
                             </li>
                             <li>
-                                <router-link class="dropdown-item" :to="`/status?user=${authStore.username}`">解題列表
+                                <router-link class="dropdown-item" :to="`/status?user=${authStore.username}`">{{ $t("nav.mySubmissions") }}
                                 </router-link>
                             </li>
                             <li>
-                                <router-link class="dropdown-item" to="/settings">帳號設定</router-link>
+                                <router-link class="dropdown-item" to="/settings">{{ $t("nav.accountSettings") }}</router-link>
                             </li>
                             <li>
-                                <router-link class="dropdown-item" to="/preferences">偏好設定</router-link>
+                                <router-link class="dropdown-item" to="/preferences">{{ $t("nav.preferences") }}</router-link>
                             </li>
                             <li v-if="hasProblemPermission">
                                 <hr class="dropdown-divider">
                             </li>
                             <li v-if="hasProblemPermission">
-                                <router-link class="dropdown-item" to="/admin/problem">題目管理</router-link>
+                                <router-link class="dropdown-item" to="/admin/problem">{{ $t("nav.problemsManage") }}</router-link>
                             </li>
                             <li v-if="hasRootPermission">
                                 <hr class="dropdown-divider">
                             </li>
                             <li v-if="hasRootPermission">
-                                <router-link class="dropdown-item" to="/admin">管理介面</router-link>
+                                <router-link class="dropdown-item" to="/admin">{{ $t("nav.admin") }}</router-link>
                             </li>
                         </ul>
                     </li>
                     <li class="nav-item" v-if="isLoggedIn">
-                        <a @click.prevent="authStore.logout()" href="#" class="nav-link active">登出</a>
+                        <a @click.prevent="authStore.logout()" href="#" class="nav-link active">{{ $t("nav.logout") }}</a>
                     </li>
                 </ul>
             </div>

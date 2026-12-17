@@ -16,7 +16,7 @@
 
 <template>
     <div>
-        <h3>語言</h3>
+        <h3>{{ $t("problemManage.tabs.languages") }}</h3>
         <form v-my-submit="save_lang">
             <div class="input-group" v-for="(lang,i) in lang_info" :key="i">
                 <span class="input-group-text">{{ lang.name }}</span>
@@ -24,18 +24,19 @@
                     <input class="form-check-input mt-0" type="checkbox" v-model="lang_check[lang.name]"
                            :id="`lang_check_${ lang.name }`">
                     <label class="form-check-label" :for="`lang_check_${ lang.name }`">
-                        啟用
+                        {{ $t("languages.enable") }}
                     </label>
                 </div>
                 <input type="number" min="1" max="100" step="0.1" class="form-control" v-model="lang_mul[lang.name]">
-                <span class="input-group-text">倍</span>
+                <span class="input-group-text">{{ $t("languages.times") }}</span>
             </div>
-            <button class="btn btn-primary" data-no-refresh="true">儲存</button>
+            <button class="btn btn-primary" data-no-refresh="true">{{ $t("common.save") }}</button>
         </form>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, onMounted, ref} from "vue";
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import {useJudgeInfoStore} from "@/stores/judgeInfo";
@@ -67,9 +68,9 @@ async function save_lang() {
     }
     try {
         await api.put("/problem/" + pid + "/manage/language", out);
-        await show_modal("成功", "成功儲存設置");
+        await show_modal(t("common.success"), t("common.settingsSaved"));
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

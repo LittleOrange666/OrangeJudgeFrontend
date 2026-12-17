@@ -16,15 +16,15 @@
 
 <template>
     <div>
-        <h3>基本訊息</h3>
+        <h3>{{ $t("problemManage.tabs.general") }}</h3>
         <div class="container-fluid">
             <form v-my-submit="save_general_info">
                 <div class="mb-3">
-                    <label for="title_input" class="form-label">題目名稱</label>
+                    <label for="title_input" class="form-label">{{ $t("problemsManage.title") }}</label>
                     <input type="text" class="form-control" id="title_input" v-model="title">
                 </div>
                 <div class="mb-3">
-                    <label for="time_input" class="form-label">時間限制</label>
+                    <label for="time_input" class="form-label">{{ $t("generalInfo.timeLimit") }}</label>
                     <div class="input-group mb-3">
                         <input type="number" min="250" max="10000" class="form-control" id="time_input"
                                v-model="time_limit">
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label for="memory_input" class="form-label">記憶體限制</label>
+                    <label for="memory_input" class="form-label">{{ $t("generalInfo.memoryLimit") }}</label>
                     <div class="input-group mb-3">
                         <input type="number" min="4" max="1024" class="form-control" id="memory_input"
                                v-model="memory_limit">
@@ -40,65 +40,66 @@
                     </div>
                 </div>
                 <div class="radio-selector">
-                    <h4>公開測資</h4>
+                    <h4>{{ $t("generalInfo.publicTestcase") }}</h4>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" v-model="show_testcase" id="show_testcase1"
                                value="yes">
                         <label class="form-check-label" for="show_testcase1">
-                            是
+                            {{ $t("common.yes") }}
                         </label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" v-model="show_testcase" id="show_testcase2"
                                value="no">
                         <label class="form-check-label" for="show_testcase2">
-                            否
+                            {{ $t("common.no") }}
                         </label>
                     </div>
                 </div>
                 <div class="radio-selector">
-                    <h4>公開結果細則</h4>
+                    <h4>{{ $t("generalInfo.publicChecker") }}</h4>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" v-model="show_checker" id="show_checker1"
                                value="yes">
                         <label class="form-check-label" for="show_checker1">
-                            是
+                            {{ $t("common.yes") }}
                         </label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" v-model="show_checker" id="show_checker2"
                                value="no">
                         <label class="form-check-label" for="show_checker2">
-                            否
+                            {{ $t("common.no") }}
                         </label>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label for="ac_info_input" class="form-label">AC訊息</label>
+                    <label for="ac_info_input" class="form-label">{{ $t("generalInfo.acInfo") }}</label>
                     <input type="text" class="form-control" id="ac_info_input" v-model="ac_info">
                 </div>
                 <button class="btn btn-primary">
-                    儲存
+                    {{ $t("common.save") }}
                 </button>
             </form>
         </div>
         <br>
-        <h3>題目權限</h3>
+        <h3>{{ $t("generalInfo.permission") }}</h3>
         <div class="container-fluid">
             <div class="row">
                 <p class="col">
-                    <span>目前狀態：</span>
-                    <span v-if="data.is_public">公開</span>
-                    <span v-else>不公開</span>
+                    <span>{{ $t("generalInfo.currentStatus") }}</span>
+                    <span v-if="data.is_public">{{ $t("generalInfo.public") }}</span>
+                    <span v-else>{{ $t("generalInfo.private") }}</span>
                 </p>
             </div>
-            <button class="btn btn-primary" v-if="data.is_public" v-my-click="un_public_problem">保密題目</button>
-            <button class="btn btn-primary" v-else v-my-click="public_problem">公開題目</button>
+            <button class="btn btn-primary" v-if="data.is_public" v-my-click="un_public_problem">{{ $t("generalInfo.makePrivate") }}</button>
+            <button class="btn btn-primary" v-else v-my-click="public_problem">{{ $t("generalInfo.makePublic") }}</button>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {defineModel, onMounted, ref} from "vue";
 import {ProblemManageDetail} from "@/utils/problemdatas";
 import {OnOff, yesNo, YesNo} from "@/utils/datatypes";
@@ -144,32 +145,32 @@ async function save_general_info() {
             show_testcase: show_testcase.value,
             show_checker: show_checker.value,
         });
-        await show_modal("成功", "成功儲存設置");
+        await show_modal(t("common.success"), t("common.settingsSaved"));
         await save_to_data();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
-async function save_public(val: OnOff, txt: string) {
+async function save_public(val: OnOff, success_text: string) {
     try {
         await api.put("/problem/" + pid + "/manage/public", {
             public: val
         });
         data.value.is_public = val === "on";
-        await show_modal("成功", "成功" + txt);
+        await show_modal(t("common.success"), success_text);
         await save_to_data();
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
 async function public_problem() {
-    await save_public('on', '公開題目');
+    await save_public('on', t('generalInfo.madePublic'));
 }
 
 async function un_public_problem() {
-    await save_public('off', '保密題目');
+    await save_public('off', t('generalInfo.madePrivate'));
 }
 
 onMounted(async () => {

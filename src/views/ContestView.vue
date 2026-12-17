@@ -19,7 +19,7 @@
         <p>Loading...</p>
     </div>
     <div v-else-if="error" class="alert alert-danger">
-        <p>無法載入頁面：{{ error }}</p>
+        <p>{{ $t("common.loadPageFailed", {error}) }}</p>
     </div>
     <div v-else>
         <div class="row">
@@ -30,34 +30,34 @@
                 <p class="h2 text-secondary">{{ timer_text }}</p>
             </div>
             <div class="col-auto" v-if="can_register">
-                <button class="btn btn-danger" v-if="is_registered" v-my-click="handleUnregister">取消註冊</button>
-                <button class="btn btn-primary" v-else v-my-click="handleRegister">註冊</button>
+                <button class="btn btn-danger" v-if="is_registered" v-my-click="handleUnregister">{{ $t("contests.unregister") }}</button>
+                <button class="btn btn-primary" v-else v-my-click="handleRegister">{{ $t("contests.register") }}</button>
             </div>
         </div>
         <ul class="nav nav-tabs">
             <li class="nav-item" role="presentation">
                 <a class="nav-link active" id="index_page_tab" data-bs-toggle="tab" data-bs-target="#index_page"
-                   type="button" role="tab" aria-controls="index_page" aria-selected="true">首頁</a>
+                   type="button" role="tab" aria-controls="index_page" aria-selected="true">{{ $t("contest.index") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="status_tab" data-bs-toggle="tab" data-bs-target="#status" type="button"
                    role="tab"
-                   aria-controls="status" aria-selected="false">解題動態</a>
+                   aria-controls="status" aria-selected="false">{{ $t("route.status") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="standing_tab" data-bs-toggle="tab" data-bs-target="#standing" type="button"
                    role="tab"
-                   aria-controls="standing" aria-selected="false">記分板</a>
+                   aria-controls="standing" aria-selected="false">{{ $t("contest.standing") }}</a>
             </li>
             <li class="nav-item" role="presentation" v-if="can_edit">
                 <a class="nav-link" id="edit_tab" data-bs-toggle="tab" data-bs-target="#edit" type="button" role="tab"
-                   aria-controls="edit" aria-selected="false">管理</a>
+                   aria-controls="edit" aria-selected="false">{{ $t("contest.manage") }}</a>
             </li>
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="participants_tab" data-bs-toggle="tab" data-bs-target="#participants"
                    type="button"
                    role="tab"
-                   aria-controls="participants" aria-selected="false">參賽者</a>
+                   aria-controls="participants" aria-selected="false">{{ $t("contest.participants") }}</a>
             </li>
         </ul>
         <div class="tab-content">
@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {api, getParam, useLoader} from "@/utils/tools";
 import {computed, onMounted, ref, watchEffect} from "vue";
 import IndexTab from "@/components/contest/IndexTab.vue";
@@ -90,7 +91,7 @@ import EditTab from "@/components/contest/EditTab.vue";
 import ParticipantTab from "@/components/contest/ParticipantTab.vue";
 import useTab from "@/utils/tab";
 import {show_modal} from "@/utils/modal";
-import {addNavBtn, clearNav, updateTitle} from "@/router";
+import {addNavBtn, clearNav, setTitle} from "@/router";
 import {contest_status_text} from "@/utils/constants";
 import {ContestDetail} from "@/utils/datatypes";
 import useTimer from "@/utils/timer";
@@ -103,8 +104,8 @@ const cid = getParam("cid");
 const can_register = computed(() => data.value && data.value["can_register"]);
 const is_registered = computed(() => data.value && data.value["is_registered"]);
 const can_edit = computed(() => data.value && data.value["can_edit"]);
-const status_text = computed(() => data.value && data.value["status"] &&
-    contest_status_text[data.value["status"]] || "???");
+const status_text = computed(() => data.value && data.value["status"] ?
+    contest_status_text(data.value["status"]) : "???");
 
 const show_timer = ref(false);
 const timer = useTimer(+new Date() + 1000000000);
@@ -114,8 +115,9 @@ const timer_text = computed(() => timer.text.value);
 async function do_load() {
     await load("/contest/" + cid);
     clearNav();
-    updateTitle("競賽 - " + data.value["name"]);
-    addNavBtn("刷新", do_load);
+    const name = data.value["name"];
+    setTitle(() => t("route.contest") + " - " + name);
+    addNavBtn(() => t("common.refresh"), do_load);
     if (data.value.target) {
         timer.updateTarget(data.value.target * 1000);
         show_timer.value = true;
@@ -129,20 +131,20 @@ async function do_load() {
 async function handleRegister() {
     try {
         await api.post("/contest/" + cid + "/register");
-        await show_modal("成功", "成功註冊");
+        await show_modal(t("common.success"), t("contests.registered"));
         await do_load();
     } catch (err) {
-        await show_modal("註冊失敗", err.message);
+        await show_modal(t("contests.registerFailed"), err.message);
     }
 }
 
 async function handleUnregister() {
     try {
         await api.post("/contest/" + cid + "/unregister");
-        await show_modal("成功", "成功取消註冊");
+        await show_modal(t("common.success"), t("contests.unregistered"));
         await do_load();
     } catch (err) {
-        await show_modal("取消註冊失敗", err.message);
+        await show_modal(t("contests.unregisterFailed"), err.message);
     }
 }
 
@@ -154,6 +156,6 @@ onMounted(async () => {
     });
     await do_load();
     await init();
-    updateTitle("競賽 - " + cid);
+    setTitle(() => t("route.contest") + " - " + cid);
 });
 </script>

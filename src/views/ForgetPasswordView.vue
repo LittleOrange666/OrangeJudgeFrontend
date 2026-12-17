@@ -16,38 +16,39 @@
 
 <template>
     <div v-if="!need_verify" class="alert alert-warning">
-        伺服器未啟用郵件驗證功能，無法使用此功能，請聯絡管理員重設密碼。
+        {{ $t("forgetPassword.mailDisabled") }}
     </div>
     <form v-else v-my-submit="handleReset">
         <div class="mb-3 col-7 offset-2">
-            <label for="email" class="form-label">電子信箱</label>
+            <label for="email" class="form-label">{{ $t("auth.email") }}</label>
             <div class="input-group mb-3">
                 <input type="email" class="form-control" id="email" v-model="email" placeholder="email" required>
-                <button class="btn btn-outline-secondary" type="button" v-my-click="getCode">取得驗證碼</button>
+                <button class="btn btn-outline-secondary" type="button" v-my-click="getCode">{{ $t("auth.getCode") }}</button>
             </div>
         </div>
         <div class="mb-3 col-7 offset-2">
-            <label for="verify" class="form-label">驗證碼</label>
-            <input type="text" class="form-control" id="verify" v-model="verify" placeholder="驗證碼" required>
+            <label for="verify" class="form-label">{{ $t("auth.verifyCode") }}</label>
+            <input type="text" class="form-control" id="verify" v-model="verify" :placeholder="$t('auth.verifyCode')" required>
         </div>
         <div class="mb-3 col-7 offset-2">
-            <label for="password" class="form-label">新密碼</label>
-            <input type="password" class="form-control" id="password" v-model="password" placeholder="密碼" required
+            <label for="password" class="form-label">{{ $t("auth.newPassword") }}</label>
+            <input type="password" class="form-control" id="password" v-model="password" :placeholder="$t('auth.password')" required
                    pattern="^.{6,}$">
         </div>
         <div class="mb-3 col-7 offset-2">
-            <label for="password_again" class="form-label">重複新密碼</label>
+            <label for="password_again" class="form-label">{{ $t("auth.newPasswordAgain") }}</label>
             <input type="password" class="form-control" id="password_again" v-model="password_again"
-                   placeholder="重複密碼" required>
+                   :placeholder="$t('auth.passwordAgain')" required>
         </div>
         <div class="mb-3 col-7 offset-2">
-            <button class="btn btn-primary">更改密碼</button>
+            <button class="btn btn-primary">{{ $t("forgetPassword.changePassword") }}</button>
         </div>
         <div v-if="error" class="alert alert-danger col-5 offset-2">{{ error }}</div>
     </form>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, ref} from "vue";
 import {useRouter} from "vue-router";
 import {useServerInfoStore} from "@/stores/serverInfo";
@@ -65,16 +66,16 @@ const need_verify = computed(() => useServerInfoStore().server_info["need_verify
 const getCode = async () => {
     try {
         await api.post("/accounts/get_code", {email: email.value});
-        await show_modal("成功", "驗證碼已發送至'" + email.value + "'，十分鐘內有效");
+        await show_modal(t("common.success"), t("auth.codeSent", {email: email.value}));
     } catch (err) {
-        await show_modal("錯誤", "獲取失敗：" + err.message);
+        await show_modal(t("common.error"), t("auth.getCodeFailedWith", {error: err.message}));
     }
 };
 
 const handleReset = async () => {
     error.value = null;
     if (password.value !== password_again.value) {
-        error.value = "兩次輸入的密碼不一致";
+        error.value = t("forgetPassword.mismatch");
         return;
     }
     try {
@@ -83,11 +84,11 @@ const handleReset = async () => {
             verify: verify.value,
             password: password.value
         });
-        await show_modal("成功", "密碼已重設，請重新登入");
+        await show_modal(t("common.success"), t("forgetPassword.reset"));
         await router.push({name: "login"});
     } catch (err) {
-        if (err.status_code === 404) error.value = "該用戶不存在";
-        else if (err.status_code === 403) error.value = "驗證碼錯誤";
+        if (err.status_code === 404) error.value = t("forgetPassword.noUser");
+        else if (err.status_code === 403) error.value = t("forgetPassword.wrongCode");
         else error.value = err.message;
     }
 };

@@ -17,6 +17,7 @@
 import type {RouteRecordRaw} from "vue-router";
 import IndexView from "@/views/IndexView.vue";
 import {useAuthStore} from "@/stores/auth";
+import {t} from "@/i18n";
 
 export const routes: RouteRecordRaw[] = [
     {
@@ -24,7 +25,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'home',
         component: IndexView,
         meta: {
-            pageTitle: '首頁'
+            pageTitle: "route.home"
         }
     },
     {
@@ -32,7 +33,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'about',
         component: () => import('@/views/AboutView.vue'),
         meta: {
-            pageTitle: '關於'
+            pageTitle: "route.about"
         }
     },
     {
@@ -40,7 +41,7 @@ export const routes: RouteRecordRaw[] = [
         name: "login",
         component: () => import("@/views/LoginView.vue"),
         meta: {
-            pageTitle: "登入",
+            pageTitle: "route.login",
             redirectIfLoggedIn: true
         }
     },
@@ -49,7 +50,7 @@ export const routes: RouteRecordRaw[] = [
         name: "signup",
         component: () => import("@/views/SignupView.vue"),
         meta: {
-            pageTitle: "註冊",
+            pageTitle: "route.signup",
             redirectIfLoggedIn: true
         }
     },
@@ -58,7 +59,7 @@ export const routes: RouteRecordRaw[] = [
         name: "forget_password",
         component: () => import("@/views/ForgetPasswordView.vue"),
         meta: {
-            pageTitle: "忘記密碼",
+            pageTitle: "route.forgetPassword",
             redirectIfLoggedIn: true
         }
     },
@@ -67,7 +68,7 @@ export const routes: RouteRecordRaw[] = [
         name: "user",
         component: () => import("@/views/UserView.vue"),
         meta: {
-            pageTitle: "使用者"
+            pageTitle: "route.user"
         }
     },
     {
@@ -75,7 +76,7 @@ export const routes: RouteRecordRaw[] = [
         name: "test",
         component: () => import("@/views/TestView.vue"),
         meta: {
-            pageTitle: "測試",
+            pageTitle: "route.test",
             requiresAuth: true
         }
     },
@@ -84,7 +85,7 @@ export const routes: RouteRecordRaw[] = [
         name: "status",
         component: () => import( "@/views/StatusView.vue"),
         meta: {
-            pageTitle: "解題動態"
+            pageTitle: "route.status"
         }
     },
     {
@@ -96,7 +97,7 @@ export const routes: RouteRecordRaw[] = [
         name: "submission",
         component: () => import("@/views/SubmissionView.vue"),
         meta: {
-            pageTitle: "結果",
+            pageTitle: "route.submission",
             requiresAuth: true
         }
     },
@@ -105,14 +106,14 @@ export const routes: RouteRecordRaw[] = [
         name: "problem",
         component: () => import("@/views/ProblemView.vue"),
         meta: {
-            pageTitle: "題目",
+            pageTitle: "route.problem",
             navItems: [
                 {
-                    text: () => "本題動態",
+                    text: () => t("route.problemStatus"),
                     link: (to) => "/status?pid=" + to.params.pid
                 },
                 {
-                    text: () => "我的提交",
+                    text: () => t("route.mySubmissions"),
                     link: (to) => {
                         const authStore = useAuthStore();
                         if (!authStore.isLoggedIn) return "";
@@ -127,7 +128,7 @@ export const routes: RouteRecordRaw[] = [
         name: "problems",
         component: () => import("@/views/ProblemsView.vue"),
         meta: {
-            pageTitle: "公開題目"
+            pageTitle: "route.problems"
         }
     },
     {
@@ -135,7 +136,7 @@ export const routes: RouteRecordRaw[] = [
         name: "problem_sets",
         component: () => import("@/views/ProblemSetsView.vue"),
         meta: {
-            pageTitle: "題單"
+            pageTitle: "route.problemSets"
         }
     },
     {
@@ -143,7 +144,7 @@ export const routes: RouteRecordRaw[] = [
         name: "problem_set",
         component: () => import("@/views/ProblemSetView.vue"),
         meta: {
-            pageTitle: "題單"
+            pageTitle: "route.problemSets"
         }
     },
     {
@@ -151,7 +152,7 @@ export const routes: RouteRecordRaw[] = [
         name: "contests",
         component: () => import("@/views/ContestsView.vue"),
         meta: {
-            pageTitle: "競賽列表"
+            pageTitle: "route.contests"
         }
     },
     {
@@ -159,7 +160,7 @@ export const routes: RouteRecordRaw[] = [
         name: "contest",
         component: () => import("@/views/ContestView.vue"),
         meta: {
-            pageTitle: "競賽"
+            pageTitle: "route.contest"
         }
     },
     {
@@ -167,7 +168,7 @@ export const routes: RouteRecordRaw[] = [
         name: "virtual_register",
         component: () => import("@/views/VirtualRegisterView.vue"),
         meta: {
-            pageTitle: "模擬註冊",
+            pageTitle: "route.virtualRegister",
             requiresAuth: true
         }
     },
@@ -176,7 +177,7 @@ export const routes: RouteRecordRaw[] = [
         name: "contest-problem",
         component: () => import("@/views/ContestProblemView.vue"),
         meta: {
-            pageTitle: "題目"
+            pageTitle: "route.problem"
         }
     },
     {
@@ -184,7 +185,7 @@ export const routes: RouteRecordRaw[] = [
         name: "settings",
         component: () => import("@/views/SettingsView.vue"),
         meta: {
-            pageTitle: "個人設置",
+            pageTitle: "route.settings",
             requiresAuth: true
         }
     },
@@ -193,7 +194,7 @@ export const routes: RouteRecordRaw[] = [
         name: "preferences",
         component: () => import("@/views/PreferencesView.vue"),
         meta: {
-            pageTitle: "偏好設置"
+            pageTitle: "route.preferences"
         }
     },
     {
@@ -201,7 +202,7 @@ export const routes: RouteRecordRaw[] = [
         name: "admin",
         component: () => import("@/views/AdminView.vue"),
         meta: {
-            pageTitle: "管理介面",
+            pageTitle: "route.admin",
             requiresAuth: true,
             requiredPermission: "root"
         }
@@ -211,7 +212,7 @@ export const routes: RouteRecordRaw[] = [
         name: "problems_manage",
         component: () => import("@/views/ProblemsManageView.vue"),
         meta: {
-            pageTitle: "題目管理",
+            pageTitle: "route.problemsManage",
             requiresAuth: true,
             requiredPermission: "make_problems"
         }
@@ -221,7 +222,7 @@ export const routes: RouteRecordRaw[] = [
         name: "problem_manage",
         component: () => import("@/views/ProblemManageView.vue"),
         meta: {
-            pageTitle: "題目管理",
+            pageTitle: "route.problemsManage",
             requiresAuth: true,
             requiredPermission: "make_problems"
         }
@@ -231,7 +232,7 @@ export const routes: RouteRecordRaw[] = [
         name: "log",
         component: () => import("@/views/LogView.vue"),
         meta: {
-            pageTitle: "Error log",
+            pageTitle: "route.errorLog",
             requiresAuth: true,
             requiredPermission: "admin"
         }
@@ -241,7 +242,7 @@ export const routes: RouteRecordRaw[] = [
         name: "notfound",
         component: () => import("@/views/NotFound.vue"),
         meta: {
-            pageTitle: "找不到頁面"
+            pageTitle: "route.notFound"
         }
     }
 ]

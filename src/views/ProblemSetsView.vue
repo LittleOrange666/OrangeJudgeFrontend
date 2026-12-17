@@ -15,17 +15,17 @@
   -->
 
 <template>
-    <h1>題單</h1>
-    <div v-if="loading">載入中...</div>
-    <div v-else-if="error" class="alert alert-danger">無法載入題單：{{ error }}</div>
+    <h1>{{ $t("route.problemSets") }}</h1>
+    <div v-if="loading">{{ $t("common.loading") }}</div>
+    <div v-else-if="error" class="alert alert-danger">{{ $t("problemSets.loadFailed", {error}) }}</div>
     <template v-else>
-        <p v-if="data.data.length === 0">目前沒有題單</p>
+        <p v-if="data.data.length === 0">{{ $t("problemSets.none") }}</p>
         <table v-else class="table table-hover table-striped">
             <thead>
             <tr>
-                <th scope="col">名稱</th>
-                <th scope="col">說明</th>
-                <th scope="col">題數</th>
+                <th scope="col">{{ $t("common.name") }}</th>
+                <th scope="col">{{ $t("problemSetForm.description") }}</th>
+                <th scope="col">{{ $t("problemSets.count") }}</th>
             </tr>
             </thead>
             <tbody>
@@ -40,12 +40,13 @@
         </table>
     </template>
     <div v-if="hasAdminPermission" class="mt-4">
-        <h3>新增題單</h3>
-        <ProblemSetForm v-model="form" submit_text="新增" :on_submit="create"/>
+        <h3>{{ $t("problemSets.create") }}</h3>
+        <ProblemSetForm v-model="form" :submit_text="$t('common.add')" :on_submit="create"/>
     </div>
 </template>
 
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
 import {api, useLoader} from "@/utils/tools";
@@ -63,7 +64,7 @@ async function create() {
         const created: { id: number } = await api.post("/problem_set", form.value);
         await router.push(`/problem_set/${created.id}`);
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

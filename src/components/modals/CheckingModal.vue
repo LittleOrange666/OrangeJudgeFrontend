@@ -25,8 +25,8 @@
                 <div class="modal-body">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary" id="checkingModalEnter">確定</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t("common.cancel") }}</button>
+                    <button type="button" class="btn btn-primary" id="checkingModalEnter">{{ $t("common.confirm") }}</button>
                 </div>
             </div>
         </div>

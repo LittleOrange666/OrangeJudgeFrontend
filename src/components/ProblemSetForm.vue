@@ -17,17 +17,17 @@
 <template>
     <form v-my-submit="on_submit">
         <div class="mb-3">
-            <label class="form-label" for="problem_set_name">名稱</label>
+            <label class="form-label" for="problem_set_name">{{ $t("problemSetForm.name") }}</label>
             <input type="text" class="form-control" id="problem_set_name" maxlength="120" required
                    v-model="form.name">
         </div>
         <div class="mb-3">
-            <label class="form-label" for="problem_set_description">說明</label>
+            <label class="form-label" for="problem_set_description">{{ $t("problemSetForm.description") }}</label>
             <textarea class="form-control" id="problem_set_description" rows="3" maxlength="5000"
                       v-model="form.description"></textarea>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="problem_set_problems">題目 ID（依顯示順序，一行一個，或以空白、逗號分隔）</label>
+            <label class="form-label" for="problem_set_problems">{{ $t("problemSetForm.problems") }}</label>
             <textarea class="form-control font-monospace" id="problem_set_problems" rows="6"
                       v-model="form.problems"></textarea>
         </div>

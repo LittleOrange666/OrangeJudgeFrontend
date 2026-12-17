@@ -20,10 +20,10 @@
             <form v-my-submit="handleAdd">
                 <div class="row">
                     <div class="col-auto">
-                        <input type="text" class="form-control" v-model="username" placeholder="參賽者id" required>
+                        <input type="text" class="form-control" v-model="username" :placeholder="$t('participants.userId')" required>
                     </div>
                     <div class="col-auto">
-                        <button class="btn btn-primary">添加參賽者</button>
+                        <button class="btn btn-primary">{{ $t("participants.add") }}</button>
                     </div>
                 </div>
             </form>
@@ -33,7 +33,7 @@
                         <input type="file" class="form-control" accept=".csv, .xlsx" name="file" id="uploadFile">
                     </div>
                     <div class="col-auto">
-                        <button class="btn btn-primary">批次添加參賽者</button>
+                        <button class="btn btn-primary">{{ $t("participants.addBatch") }}</button>
                     </div>
                 </div>
             </form>
@@ -42,7 +42,7 @@
             <p>Loading...</p>
         </div>
         <div v-else-if="participantsError" class="alert alert-danger">
-            <p>無法載入頁面：{{ participantsError }}</p>
+            <p>{{ $t("common.loadPageFailed", {error: participantsError}) }}</p>
         </div>
         <table class="table table-hover table-striped" v-else>
             <thead>
@@ -57,7 +57,7 @@
                 <th scope="row">{{ index }}</th>
                 <td><a href="/user/{{ user }}" target="_blank">{{ user }}</a></td>
                 <td v-if="can_edit">
-                    <button class="btn btn-danger" v-my-click="async()=>await handleDelete(user)">移除參賽者</button>
+                    <button class="btn btn-danger" v-my-click="async()=>await handleDelete(user)">{{ $t("participants.remove") }}</button>
                 </td>
             </tr>
             </tbody>
@@ -65,6 +65,7 @@
     </div>
 </template>
 <script setup lang="ts">
+import {t} from "@/i18n";
 import {computed, defineProps, onMounted, ref} from 'vue';
 import {ContestDetail} from "@/utils/datatypes";
 import {api, getParam, useLoader} from "@/utils/tools";
@@ -95,10 +96,10 @@ async function handleAdd() {
         await api.post("/contest/" + cid + "/manage/participant", {
             username: username.value
         });
-        await show_modal("成功", "成功添加參賽者");
+        await show_modal(t("common.success"), t("participants.added"));
         await participants.load("/contest/" + cid + "/participants");
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -108,10 +109,10 @@ async function handleAdds() {
         await api.post("/contest/" + cid + "/manage/participant", {
             file: uploadFile.files[0],
         });
-        await show_modal("成功", "成功添加參賽者");
+        await show_modal(t("common.success"), t("participants.added"));
         await participants.load("/contest/" + cid + "/participants");
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 
@@ -120,10 +121,10 @@ async function handleDelete(name: string) {
         await api.delete("/contest/" + cid + "/manage/participant", {
             username: name
         });
-        await show_modal("成功", "成功移除參賽者");
+        await show_modal(t("common.success"), t("participants.removed"));
         await participants.load("/contest/" + cid + "/participants");
     } catch (err) {
-        await show_modal("失敗", err.message);
+        await show_modal(t("common.failure"), err.message);
     }
 }
 

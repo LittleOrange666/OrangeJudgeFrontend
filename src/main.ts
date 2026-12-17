@@ -29,12 +29,15 @@ import 'bootstrap';
 import 'vue3-markdown/dist/vue3-markdown.css'
 import {useServerInfoStore} from "@/stores/serverInfo";
 import {useJudgeInfoStore} from "@/stores/judgeInfo";
-import {installTheme} from "@/stores/preferences";
+import {installLocale, installTheme} from "@/stores/preferences";
+import {i18n} from "@/i18n";
 
 const app = createApp(App);
 const pinia = createPinia();
 
 app.use(pinia);
+app.use(i18n);
+installLocale();
 // before the first await, so the page never shows the wrong theme (this also loads the highlight.js stylesheet)
 installTheme();
 app.use(router);
