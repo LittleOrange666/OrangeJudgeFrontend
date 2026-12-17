@@ -1,0 +1,621 @@
+/*
+ * OrangeJudge, a competitive programming platform
+ *
+ * Copyright (C) 2024-2026 LittleOrange666 (orangeminecraft123@gmail.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ */
+
+/*
+ * The optional Blue Archive style, an adaptation of the ba-frontend-style skill (assets/ba.css) onto Bootstrap.
+ * Every rule is under html.ba-theme, which src/utils/baStyle.ts (and index.html) set from the "style" preference,
+ * so the default look is untouched. The BA style is light only: the preferences store forces the light theme.
+ *
+ * Rules kept from the skill: button fills are only cyan #72daff, pale blue #eaf4ff, white and yellow #ffd340
+ * (errors are shown by text and border colour, never a red fill); navy is for text, lines and structure;
+ * no purple; decorations sit in pseudo-elements so text stays upright.
+ * Sizes, shadows and the 10° button slant are web adaptations, not values measured from the game.
+ */
+
+html.ba-theme {
+    --ba-navy: #2d4c72;
+    --ba-ink: #2d4664;
+    --ba-icon: #466397;
+    --ba-cyan: #72daff;
+    --ba-pale: #eaf4ff;
+    --ba-yellow: #ffd340;
+    --ba-line-yellow: #ffee00;
+    --ba-muted: #4c5866;
+    --ba-line: #d4e2eb;
+    --ba-press-duration: 167ms;
+    --ba-press-ease: cubic-bezier(.42, .34, .12, 1);
+    --ba-font: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Microsoft YaHei", system-ui, sans-serif;
+
+    --bs-body-font-family: var(--ba-font);
+    --bs-body-color: var(--ba-ink);
+    --bs-body-color-rgb: 45, 70, 100;
+    --bs-emphasis-color: var(--ba-navy);
+    --bs-heading-color: var(--ba-navy);
+    --bs-secondary-color: var(--ba-muted);
+    --bs-border-color: #c9dbe6;
+    --bs-tertiary-bg: var(--ba-pale);
+    --bs-tertiary-bg-rgb: 234, 244, 255;
+    --bs-link-color: #1679b8;
+    --bs-link-color-rgb: 22, 121, 184;
+    --bs-link-hover-color: #0e5a8c;
+    --bs-link-hover-color-rgb: 14, 90, 140;
+    --bs-focus-ring-color: rgba(45, 76, 114, .35);
+}
+
+/* ---- page background: the scenario grid, with two geometric light layers breathing in opposite phase ---- */
+
+html.ba-theme body {
+    background: #b7e0f6 url("@/assets/ba/Scenario_Bg.png") center top / cover no-repeat fixed;
+}
+
+html.ba-theme body::before,
+html.ba-theme body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-position: center top;
+    background-size: 1080px 1080px;
+    mix-blend-mode: screen;
+    opacity: .2;
+    animation: ba-background-breathe 1.25s linear infinite alternate;
+}
+
+html.ba-theme body::before {
+    background-image: linear-gradient(120deg, transparent 20%, #fff8 20% 38%, transparent 38% 72%, #ffffff45 72% 83%, transparent 83%),
+    url("@/assets/ba/UITex_BGPoliLight_1.png");
+}
+
+html.ba-theme body::after {
+    background-image: url("@/assets/ba/UITex_BGPoliLight_4.png");
+    animation-direction: alternate-reverse;
+    opacity: .5;
+}
+
+@keyframes ba-background-breathe {
+    from {
+        opacity: .2;
+    }
+    to {
+        opacity: .5;
+    }
+}
+
+/* the content sits on a white sheet so tables and forms stay readable over the background */
+html.ba-theme #main_area {
+    font-family: var(--ba-font);
+    margin-top: 84px;
+    padding: 1rem 1.5rem 1.5rem;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid #ffffffb0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #2d4c721f;
+}
+
+html.ba-theme #main_area :is(pre, code, kbd, samp, textarea, .cm-editor) {
+    font-family: var(--bs-font-monospace);
+}
+
+html.ba-theme #main_area :is(h1, h2, h3, h4) {
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+html.ba-theme .footer {
+    padding-top: 1rem;
+    color: var(--ba-navy);
+    text-shadow: 0 0 6px #fff, 0 0 2px #fff;
+}
+
+/* ---- navbar: white bar with the top-menu triangle texture fading out on the left ---- */
+
+html.ba-theme .navbar.bg-body-tertiary {
+    background-color: #fff !important;
+}
+
+html.ba-theme .navbar {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 3px 8px #2d4c7214;
+}
+
+html.ba-theme .navbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(360px, 60%);
+    z-index: -1;
+    pointer-events: none;
+    background: url("@/assets/ba/Common_Top_Menu_Bg.png") left top / auto 180% no-repeat;
+    mask-image: linear-gradient(90deg, #000 35%, transparent);
+    opacity: .72;
+}
+
+html.ba-theme .navbar-brand {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+}
+
+html.ba-theme .ba-brand-logo {
+    display: block;
+    height: 46px;
+    width: auto;
+    max-width: 60vw;
+}
+
+html.ba-theme .navbar .nav-link {
+    position: relative;
+    color: var(--ba-ink);
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+html.ba-theme .navbar .nav-link:hover {
+    color: #168dc3;
+}
+
+/* the current page gets the short yellow line */
+html.ba-theme .navbar .nav-link.router-link-exact-active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 1.4rem;
+    height: 3px;
+    transform: translateX(-50%);
+    background: var(--ba-line-yellow);
+    opacity: .937;
+}
+
+html.ba-theme .dropdown-menu {
+    --bs-dropdown-bg: #f3f6f7;
+    --bs-dropdown-border-color: #bdd4e1;
+    --bs-dropdown-link-color: var(--ba-ink);
+    --bs-dropdown-link-hover-color: var(--ba-ink);
+    --bs-dropdown-link-hover-bg: #cff0fc;
+    --bs-dropdown-link-active-color: var(--ba-navy);
+    --bs-dropdown-link-active-bg: var(--ba-cyan);
+    box-shadow: 0 8px 24px #172b4033;
+}
+
+/* ---- buttons: a slanted fill layer behind upright text ---- */
+
+/* :where keeps this at low specificity, so the variant rules below can set --ba-fill and friends */
+html.ba-theme :where(.btn:not(.btn-link)) {
+    --ba-fill: var(--ba-pale);
+    --ba-fg: var(--ba-ink);
+    --ba-edge: transparent;
+    --ba-angle: -10deg;
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-color: var(--ba-fg);
+    --bs-btn-hover-color: var(--ba-fg);
+    --bs-btn-active-color: var(--ba-fg);
+    --bs-btn-disabled-color: #617386;
+    --bs-btn-disabled-opacity: 1;
+    --bs-btn-focus-box-shadow: 0 0 0 .2rem rgba(45, 76, 114, .35);
+    --bs-btn-font-weight: 700;
+    position: relative;
+    isolation: isolate;
+    letter-spacing: -.02em;
+    transition: transform var(--ba-press-duration) var(--ba-press-ease);
+}
+
+html.ba-theme .btn:not(.btn-link)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(var(--ba-angle));
+    border-radius: 4px;
+    background: var(--ba-fill);
+    box-shadow: inset 0 0 0 1px var(--ba-edge), 0 3px 5px #2d4c7226;
+    transition: filter 120ms ease;
+}
+
+/* the light diagonal sheen of BA buttons */
+html.ba-theme .btn:not(.btn-link)::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    pointer-events: none;
+    transform: skewX(var(--ba-angle));
+    border-radius: 3px;
+    background: linear-gradient(120deg, transparent 56%, #ffffff40 56%, #ffffff40 75%, transparent 75%);
+}
+
+html.ba-theme .btn:not(.btn-link):hover:not(:disabled)::before {
+    filter: brightness(1.05);
+}
+
+html.ba-theme .btn:not(.btn-link):active:not(:disabled) {
+    transform: scale(.95);
+}
+
+html.ba-theme .btn-primary {
+    --ba-fill: var(--ba-cyan);
+    --ba-fg: var(--ba-navy);
+}
+
+html.ba-theme :is(.btn-secondary, .btn-info, .btn-light) {
+    --ba-fill: var(--ba-pale);
+}
+
+/* yellow is for confirming / entering */
+html.ba-theme :is(.btn-success, .btn-warning) {
+    --ba-fill: var(--ba-yellow);
+    --ba-fg: var(--ba-navy);
+}
+
+/* no red fill: a dangerous action is a white button with red text and edge */
+html.ba-theme :is(.btn-danger, .btn-outline-danger) {
+    --ba-fill: #fff;
+    --ba-fg: #a52834;
+    --ba-edge: #e0a3a9;
+}
+
+html.ba-theme :is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-info, .btn-outline-warning, .btn-outline-dark, .btn-outline-light) {
+    --ba-fill: #fff;
+    --ba-edge: #a9c3d2;
+}
+
+/* selected toggle buttons (radio/checkbox button groups) and .active ones turn cyan */
+html.ba-theme .btn-check:checked + .btn:not(.btn-link),
+html.ba-theme .btn.active:not(.btn-link) {
+    --ba-fill: var(--ba-cyan);
+    --ba-fg: var(--ba-navy);
+    --ba-edge: transparent;
+}
+
+html.ba-theme .btn-check:checked + :is(.btn-danger, .btn-outline-danger),
+html.ba-theme :is(.btn-danger, .btn-outline-danger).active {
+    --ba-fill: #fbe3e5;
+    --ba-fg: #a52834;
+    --ba-edge: #e0a3a9;
+}
+
+html.ba-theme .btn-check:focus-visible + .btn:not(.btn-link) {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
+html.ba-theme .btn:not(.btn-link):disabled,
+html.ba-theme .btn:not(.btn-link).disabled,
+html.ba-theme .btn-check:disabled + .btn:not(.btn-link) {
+    --ba-fill: #dce3e9;
+    --ba-fg: #617386;
+    --ba-edge: transparent;
+}
+
+html.ba-theme .btn:not(.btn-link):is(:disabled, .disabled)::after,
+html.ba-theme .btn-check:disabled + .btn:not(.btn-link)::after {
+    display: none;
+}
+
+/* inside groups the buttons stand flat and a little apart, so the slants do not overlap */
+html.ba-theme :is(.btn-group, .input-group) > .btn:not(.btn-link) {
+    --ba-angle: 0deg;
+}
+
+html.ba-theme .btn-group {
+    gap: .4rem;
+}
+
+html.ba-theme .btn-group > :not(.btn-check:first-child) + .btn,
+html.ba-theme .btn-group > .btn-group:not(:first-child) {
+    margin-left: 0;
+}
+
+html.ba-theme .btn-group > .btn {
+    border-radius: 4px !important;
+}
+
+/* ---- forms ---- */
+
+html.ba-theme :is(.form-control, .form-select) {
+    color: var(--ba-ink);
+    background-color: #f3f8fc;
+    border-color: #a6bfd1;
+    border-radius: 4px;
+}
+
+html.ba-theme :is(.form-control, .form-select):focus {
+    border-color: var(--ba-icon);
+    box-shadow: 0 0 0 .2rem #72daff66;
+}
+
+html.ba-theme :is(.form-control, .form-select):disabled {
+    background-color: #e6edf2;
+}
+
+html.ba-theme .input-group-text {
+    color: var(--ba-ink);
+    background-color: var(--ba-pale);
+    border-color: #a6bfd1;
+}
+
+html.ba-theme .form-label {
+    font-weight: 700;
+}
+
+html.ba-theme .form-check-input {
+    border-color: #8ba6b4;
+}
+
+html.ba-theme .form-check-input:focus {
+    border-color: var(--ba-icon);
+    box-shadow: 0 0 0 .2rem #72daff66;
+}
+
+html.ba-theme .form-check-input:checked {
+    background-color: #35b8ee;
+    border-color: #699aad;
+}
+
+/* radio buttons: a white ring around a cyan centre */
+html.ba-theme .form-check-input[type=radio]:checked {
+    background-image: linear-gradient(130deg, #96efff, #35b8ee);
+    box-shadow: inset 0 0 0 3px #fff;
+}
+
+/* ---- cards, tables, tabs and the rest ---- */
+
+html.ba-theme .card {
+    --bs-card-border-color: #dce9f2;
+    --bs-card-cap-bg: var(--ba-pale);
+    border-left: 4px solid var(--ba-cyan);
+    border-radius: 7px;
+    box-shadow: 0 3px 9px #2d4c7214;
+}
+
+html.ba-theme .card-title {
+    font-weight: 800;
+    color: var(--ba-navy);
+}
+
+html.ba-theme .table {
+    --bs-table-color: var(--ba-ink);
+    --bs-table-border-color: var(--ba-line);
+    --bs-table-striped-bg: #f2f8fc;
+    --bs-table-striped-color: var(--ba-ink);
+    --bs-table-hover-bg: #dff4fd;
+    --bs-table-hover-color: var(--ba-ink);
+    --bs-table-active-bg: #cff0fc;
+    --bs-table-active-color: var(--ba-ink);
+}
+
+html.ba-theme .table > thead,
+html.ba-theme .table-light {
+    --bs-table-color: var(--ba-navy);
+    --bs-table-bg: var(--ba-pale);
+    --bs-table-border-color: #c9dbe6;
+}
+
+html.ba-theme .table > thead th {
+    font-weight: 800;
+}
+
+html.ba-theme .nav-tabs {
+    --bs-nav-tabs-border-color: var(--ba-line);
+    --bs-nav-tabs-link-hover-border-color: transparent;
+    --bs-nav-tabs-link-active-color: var(--ba-navy);
+    --bs-nav-tabs-link-active-bg: var(--ba-cyan);
+    --bs-nav-tabs-link-active-border-color: transparent;
+    --bs-nav-link-color: var(--ba-ink);
+    --bs-nav-link-hover-color: var(--ba-navy);
+    gap: .3rem;
+    border-bottom-width: 2px;
+}
+
+html.ba-theme .nav-tabs .nav-link {
+    font-weight: 700;
+    background: var(--ba-pale);
+    border-color: transparent;
+}
+
+html.ba-theme .nav-tabs .nav-link:hover:not(.active) {
+    background: #d6effc;
+}
+
+html.ba-theme .nav-tabs .nav-link.active {
+    box-shadow: inset 0 -3px 0 var(--ba-line-yellow);
+}
+
+html.ba-theme .pagination {
+    --bs-pagination-color: var(--ba-ink);
+    --bs-pagination-border-color: #c9dbe6;
+    --bs-pagination-hover-color: var(--ba-navy);
+    --bs-pagination-hover-bg: #dff4fd;
+    --bs-pagination-focus-color: var(--ba-navy);
+    --bs-pagination-active-color: var(--ba-navy);
+    --bs-pagination-active-bg: var(--ba-cyan);
+    --bs-pagination-active-border-color: var(--ba-cyan);
+    font-weight: 700;
+}
+
+html.ba-theme .alert {
+    border-left-width: 5px;
+}
+
+html.ba-theme .progress {
+    --bs-progress-bg: #e2eaf0;
+    --bs-progress-bar-bg: var(--ba-cyan);
+    --bs-progress-bar-color: var(--ba-navy);
+}
+
+/* ---- dialogs: grey sheet, title band with the left triangle texture, centred title over a short yellow line ---- */
+
+html.ba-theme .modal {
+    --bs-modal-bg: #f0f0f0;
+    --bs-modal-border-color: #ffffffad;
+    --bs-modal-border-radius: 12px;
+    --bs-modal-inner-border-radius: 11px;
+    --bs-modal-header-border-color: #d7dfe2;
+    --bs-modal-footer-border-color: #d2dce1;
+    --bs-modal-box-shadow: 0 18px 50px #172b4059;
+    --bs-backdrop-opacity: .498;
+}
+
+html.ba-theme .modal-content {
+    overflow: hidden;
+    box-shadow: var(--bs-modal-box-shadow);
+}
+
+html.ba-theme .modal.show .modal-dialog {
+    animation: ba-popup-enter 333ms ease-out;
+}
+
+@keyframes ba-popup-enter {
+    from {
+        opacity: .02;
+        transform: translateY(24px) scaleY(.95);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+html.ba-theme .modal-content::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 70%;
+    height: 65%;
+    z-index: 0;
+    pointer-events: none;
+    background: url("@/assets/ba/Popup_Img_Deco_1.png") right bottom / contain no-repeat;
+    opacity: .65;
+}
+
+html.ba-theme .modal-header {
+    position: relative;
+    isolation: isolate;
+    z-index: 1;
+    justify-content: center;
+    min-height: 64px;
+    padding-inline: 3.5rem;
+    background: #eef3f4;
+    border-bottom-width: 2px;
+}
+
+html.ba-theme .modal-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("@/assets/ba/Popup_Img_Deco_2.png") left top / auto 100% no-repeat;
+    opacity: .88;
+}
+
+html.ba-theme .modal-title {
+    position: relative;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    text-align: center;
+    color: var(--ba-ink);
+    overflow-wrap: anywhere;
+}
+
+html.ba-theme .modal-title:not(:empty)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -.55rem;
+    width: 3.2rem;
+    height: 4px;
+    transform: translateX(-50%);
+    background: var(--ba-line-yellow);
+    opacity: .937;
+}
+
+/* the close cross: navy, no box; focus shows as a glow on the cross itself */
+html.ba-theme .modal-header .btn-close {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    transform: translateY(-50%);
+    background: none;
+    opacity: 1;
+}
+
+html.ba-theme .modal-header .btn-close::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background: var(--ba-ink);
+    mask: url("@/assets/ba/Common_Icon_Close.png") center / contain no-repeat;
+    transition: transform 120ms ease;
+}
+
+html.ba-theme .modal-header .btn-close:hover::before {
+    background: #168dc3;
+}
+
+html.ba-theme .modal-header .btn-close:focus-visible {
+    box-shadow: none;
+}
+
+html.ba-theme .modal-header .btn-close:focus-visible::before {
+    background: #087cae;
+    filter: drop-shadow(0 0 3px #72daff);
+    transform: scale(1.12);
+}
+
+html.ba-theme :is(.modal-body, .modal-footer) {
+    position: relative;
+    z-index: 1;
+}
+
+html.ba-theme .modal-footer {
+    background: #f0f2f3cf;
+}
+
+@media (max-width: 760px) {
+    html.ba-theme #main_area {
+        padding: .75rem;
+    }
+
+    html.ba-theme .ba-brand-logo {
+        height: 38px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.ba-theme body::before,
+    html.ba-theme body::after,
+    html.ba-theme .modal.show .modal-dialog {
+        animation: none;
+    }
+
+    html.ba-theme .btn:not(.btn-link) {
+        transition: none;
+    }
+}

@@ -132,6 +132,11 @@ export default {
         language: "語言",
         languageAuto: "跟隨瀏覽器",
         browserLanguage: "目前瀏覽器語言為 {name}",
+        style: "樣式",
+        styleDefault: "預設",
+        styleBa: "蔚藍檔案",
+        styleBaHelp: "蔚藍檔案風格的配色、按鈕、背景與點擊特效；只有淺色。",
+        themeLockedByStyle: "蔚藍檔案樣式只有淺色，所以配色設定暫時不適用。",
     },
     submit: {
         outputOnlyIntro: "這是一題 Output Only 題目，共有 {count} 筆測資。",

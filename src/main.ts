@@ -27,10 +27,13 @@ import mySubmitDirective from "@/directives/v-my-submit";
 import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap';
 import 'vue3-markdown/dist/vue3-markdown.css'
+// after Bootstrap, so its rules (all under html.ba-theme) win
+import '@/styles/ba-theme.css';
 import {useServerInfoStore} from "@/stores/serverInfo";
 import {useJudgeInfoStore} from "@/stores/judgeInfo";
 import {installLocale, installTheme} from "@/stores/preferences";
 import {i18n} from "@/i18n";
+import {installStyle} from "@/utils/baStyle";
 
 const app = createApp(App);
 const pinia = createPinia();
@@ -40,6 +43,7 @@ app.use(i18n);
 installLocale();
 // before the first await, so the page never shows the wrong theme (this also loads the highlight.js stylesheet)
 installTheme();
+installStyle();
 app.use(router);
 
 app.directive('highlight', highlightDirective);

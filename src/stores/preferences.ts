@@ -34,6 +34,12 @@ export const THEME_STORAGE_KEY = "orangejudge.theme";
 export type LocaleMode = Locale | "auto";
 export const LOCALE_STORAGE_KEY = "orangejudge.locale";
 
+/** the look of the site: Bootstrap's own, or the Blue Archive style (src/styles/ba-theme.css), which is light only */
+export type UiStyle = "default" | "ba";
+export const UI_STYLES: UiStyle[] = ["default", "ba"];
+/** localStorage key; index.html reads it too */
+export const STYLE_STORAGE_KEY = "orangejudge.style";
+
 /** the first supported locale among the browser's languages; Chinese of any region is shown as zh-TW */
 function detectLocale(languages: readonly string[]): Locale {
     for (const lang of languages) {
@@ -48,9 +54,13 @@ function detectLocale(languages: readonly string[]): Locale {
  * Pinia store for client-side preferences, kept in localStorage.
  */
 export const usePreferencesStore = defineStore("preferences", () => {
+    const style = useStorage<UiStyle>(STYLE_STORAGE_KEY, "default");
+    const effectiveStyle = computed<UiStyle>(() => UI_STYLES.includes(style.value) ? style.value : "default");
+
     const theme = useStorage<ThemeMode>(THEME_STORAGE_KEY, "auto");
     const prefersDark = usePreferredDark();
     const effectiveTheme = computed<Theme>(() => {
+        if (effectiveStyle.value === "ba") return "light";
         const mode = THEME_MODES.includes(theme.value) ? theme.value : "auto";
         if (mode === "auto") return prefersDark.value ? "dark" : "light";
         return mode;
@@ -62,7 +72,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
         if ((LOCALES as readonly string[]).includes(locale.value)) return locale.value as Locale;
         return detectLocale(browserLanguages.value);
     });
-    return {theme, effectiveTheme, locale, effectiveLocale};
+    return {style, effectiveStyle, theme, effectiveTheme, locale, effectiveLocale};
 });
 
 let hljsStyle: HTMLStyleElement | null = null;

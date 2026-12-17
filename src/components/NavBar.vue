@@ -17,7 +17,10 @@
 <template>
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="container-fluid">
-            <router-link class="navbar-brand" to="/">{{ servername }}</router-link>
+            <router-link class="navbar-brand" to="/">
+                <img v-if="logoUrl" :src="logoUrl" :alt="servername" class="ba-brand-logo">
+                <template v-else>{{ servername }}</template>
+            </router-link>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -110,10 +113,24 @@
 <script setup lang="ts">
 import {useAuthStore} from '@/stores/auth';
 import {hasProblemPermission, hasRootPermission, isLoggedIn} from "@/utils/accounts";
-import {computed} from "vue";
+import {computed, ref, watch} from "vue";
 import {useServerInfoStore} from "@/stores/serverInfo";
+import {usePreferencesStore} from "@/stores/preferences";
+import {logoFor} from "@/utils/baLogo";
 
 const authStore = useAuthStore();
 const serverInfoStore = useServerInfoStore();
 const servername = computed(() => serverInfoStore.server_info.site_name || "OrangeJudge");
+
+// the BA style shows the site name as its title logo, the one place the logo appears
+const preferences = usePreferencesStore();
+const logoUrl = ref<string | null>(null);
+watch([() => preferences.effectiveStyle, servername], async ([style, name]) => {
+    if (style !== "ba") {
+        logoUrl.value = null;
+        return;
+    }
+    const url = await logoFor(name);
+    if (preferences.effectiveStyle === "ba" && servername.value === name) logoUrl.value = url;
+}, {immediate: true});
 </script>

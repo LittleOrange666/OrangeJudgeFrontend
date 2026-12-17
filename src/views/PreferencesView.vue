@@ -31,15 +31,28 @@
             </div>
         </div>
         <div class="mb-3">
+            <div class="form-label">{{ $t("preferences.style") }}</div>
+            <div class="btn-group" role="group" :aria-label="$t('preferences.style')">
+                <template v-for="option in styleOptions" :key="option.value">
+                    <input type="radio" class="btn-check" name="style" :id="`style-${option.value}`"
+                           :value="option.value" v-model="preferences.style" autocomplete="off">
+                    <label class="btn btn-outline-primary" :for="`style-${option.value}`">{{ option.label }}</label>
+                </template>
+            </div>
+            <div class="form-text" v-if="preferences.effectiveStyle === 'ba'">{{ $t("preferences.styleBaHelp") }}</div>
+        </div>
+        <div class="mb-3">
             <div class="form-label">{{ $t("preferences.theme") }}</div>
             <div class="btn-group" role="group" :aria-label="$t('preferences.theme')">
                 <template v-for="option in themeOptions" :key="option.value">
                     <input type="radio" class="btn-check" name="theme" :id="`theme-${option.value}`"
+                           :disabled="preferences.effectiveStyle === 'ba'"
                            :value="option.value" v-model="preferences.theme" autocomplete="off">
                     <label class="btn btn-outline-primary" :for="`theme-${option.value}`">{{ option.label }}</label>
                 </template>
             </div>
-            <div class="form-text" v-if="preferences.theme === 'auto'">
+            <div class="form-text" v-if="preferences.effectiveStyle === 'ba'">{{ $t("preferences.themeLockedByStyle") }}</div>
+            <div class="form-text" v-else-if="preferences.theme === 'auto'">
                 {{ preferences.effectiveTheme === "dark" ? $t("preferences.systemDark") : $t("preferences.systemLight") }}
             </div>
         </div>
@@ -48,10 +61,14 @@
 
 <script setup lang="ts">
 import {computed} from "vue";
-import {type LocaleMode, type ThemeMode, usePreferencesStore} from "@/stores/preferences";
+import {type LocaleMode, type ThemeMode, type UiStyle, usePreferencesStore} from "@/stores/preferences";
 import {LOCALE_NAMES, LOCALES, t} from "@/i18n";
 
 const preferences = usePreferencesStore();
+const styleOptions = computed<{ value: UiStyle, label: string }[]>(() => [
+    {value: "default", label: t("preferences.styleDefault")},
+    {value: "ba", label: t("preferences.styleBa")},
+]);
 const themeOptions = computed<{ value: ThemeMode, label: string }[]>(() => [
     {value: "light", label: t("preferences.themeLight")},
     {value: "dark", label: t("preferences.themeDark")},

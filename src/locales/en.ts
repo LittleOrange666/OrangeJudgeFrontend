@@ -131,6 +131,11 @@ const en: MessageSchema = {
         language: "Language",
         languageAuto: "Browser",
         browserLanguage: "Your browser language is {name}",
+        style: "Style",
+        styleDefault: "Default",
+        styleBa: "Blue Archive",
+        styleBaHelp: "Blue Archive style colours, buttons, background and click effect; light only.",
+        themeLockedByStyle: "The Blue Archive style is light only, so the colour scheme setting does not apply for now.",
     },
     submit: {
         outputOnlyIntro: "This is an output-only problem with {count} test cases.",

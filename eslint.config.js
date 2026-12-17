@@ -22,7 +22,8 @@ import {defineConfigWithVueTs, vueTsConfigs} from "@vue/eslint-config-typescript
 // 對應原本 package.json 的 eslintConfig：
 // plugin:vue/vue3-essential + eslint:recommended + @vue/typescript
 export default defineConfigWithVueTs(
-    {ignores: ["dist/**", "node_modules/**"]},
+    // src/vendor holds third-party code kept byte-for-byte as upstream ships it
+    {ignores: ["dist/**", "node_modules/**", "src/vendor/**"]},
     js.configs.recommended,
     pluginVue.configs["flat/essential"],
     vueTsConfigs.base,

@@ -23,15 +23,20 @@
     <link rel="icon" href="/favicon.ico">
     <title>OrangeJudge</title>
     <script>
-        // set the theme before the bundle loads, so a dark-mode user does not see a white flash;
-        // src/stores/preferences.ts owns this key and keeps the attribute up to date afterwards
+        // set the theme and style before the bundle loads, so a dark-mode user does not see a white flash;
+        // src/stores/preferences.ts owns these keys and keeps the page up to date afterwards
         (function () {
-            var mode = null;
+            var mode = null, style = null;
             try {
                 mode = localStorage.getItem("orangejudge.theme");
+                style = localStorage.getItem("orangejudge.style");
             } catch (e) {
             }
-            if (mode !== "light" && mode !== "dark") {
+            if (style === "ba") {
+                // the BA style is light only (src/utils/baStyle.ts adds the same class)
+                document.documentElement.classList.add("ba-theme");
+                mode = "light";
+            } else if (mode !== "light" && mode !== "dark") {
                 mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
             }
             document.documentElement.setAttribute("data-bs-theme", mode);
