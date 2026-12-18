@@ -12,8 +12,10 @@ RUN npm run build
 
 FROM nginx:stable-alpine AS production-stage
 
-# pick up Alpine security fixes the base image has not shipped yet (e.g. zlib)
-RUN apk upgrade --no-cache
+# pick up Alpine security fixes the base image has not shipped yet (e.g. zlib), and drop the dynamic
+# modules the image bundles but our nginx.conf never loads (xslt pulls in libxslt, which carries CVEs)
+RUN apk upgrade --no-cache &&\
+    apk del --no-cache nginx-module-xslt nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-acme
 
 RUN rm /etc/nginx/conf.d/default.conf
 
