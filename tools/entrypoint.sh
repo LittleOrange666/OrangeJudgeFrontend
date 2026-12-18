@@ -16,7 +16,9 @@
 # GNU Affero General Public License for more details.
 #
 
-export BACKEND_LINK="${BACKEND_LINK:-http://judge_backend:8080}"
+# nginx upstream "server" takes host:port only, so drop any http:// prefix
+BACKEND_LINK="${BACKEND_LINK:-judge_backend:8080}"
+export BACKEND_LINK="${BACKEND_LINK#http://}"
 
 export WORKER_PROCESSES="${WORKER_PROCESSES:-4}"
 
