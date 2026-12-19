@@ -30,7 +30,15 @@ interface langInfo {
     /** The file extension associated with the language */
     ext: string,
     /** Whether new files with this extension get this language by default */
-    ext_default?: boolean
+    ext_default?: boolean,
+    /** The language the branch belongs to, e.g. "C++" (missing on older backends) */
+    language?: string,
+    /** First line of the toolchain's version output, empty if not detected */
+    version?: string,
+    /** Full version output of the toolchain */
+    version_detail?: string,
+    /** Static toolchain details (compiler, vendor, edition, ...) */
+    toolchain?: {key: string, value: string}[]
 }
 
 /**
